@@ -1,0 +1,268 @@
+# Auditoría Responsive — Ingesocc
+
+> **Fase 0 (baseline) completada el 2026-11-10** sobre la rama `fix/responsive-audit`.
+> Objetivo global: sitio público + panel admin con **cero errores responsive reproducibles**,
+> sin cambios visuales en escritorio (≥1024px), sin romper funcionalidad ni arquitectura.
+
+## 1. Alcance y método
+
+La auditoría se ejecuta con herramientas propias y deterministas (sin depender de credenciales
+ni de la red real: todo el tráfico de Supabase se intercepta con `page.route`):
+
+| Archivo | Rol |
+| --- | --- |
+| `tools/responsive-audit.mjs` | Runner: recorre fases × rutas × viewports, captura pantallas y escribe `qa-artifacts/audit-report.json` |
+| `tools/audit-shared.mjs` | Inspección DOM en página (`inspectInPage`): 8 checks por página |
+| `tools/audit-fixtures.mjs` | Datasets deterministas (`normal`, `extreme`, `empty`, `many`) + sesión admin simulada |
+
+### 1.1 Fases
+
+1. **baseline** — rutas públicas (dataset `null` → seeds estáticos de la app) y admin
+   (dataset `normal` + login simulado) en todos los viewports.
+2. **states** — estados interactivos: menú público abierto, formulario de contacto con
+   errores de validación, filtros de proyectos activos.
+3. **landscape** — 844×390 (móvil horizontal).
+4. **zoom** — emulación de zoom de texto 200% (`html { font-size: 200% }`) en 320/390.
+5. **data001** — contenido extremo (`extreme`: títulos de 120+, palabras de 60+ caracteres
+   sin espacios, URLs/emails de 120+) en detalles públicos y admin; variantes `empty`/`many`.
+
+### 1.2 Viewports
+
+`320×568` (iPhone SE), `360×800`, `390×844`, `768×1024` (tablet), `1024×768`, `1440×900`,
+`1920×1080` (escritorio de control: no debe regresar incidencias) + landscape.
+
+### 1.3 Checks y reglas de decisión
+
+| # | Check (`kind`) | Regla |
+| --- | --- | --- |
+| 1 | `doc-overflow` | `documentElement`/`body` más anchos que el viewport → FAIL |
+| 2 | `clipped` | contenido visible recortado por ancestro con `overflow` (excluye inputs/textarea/select: su scroll interno es nativo) |
+| 3 | `clipped-interactive` | interactivo recortado por ancestro |
+| 4 | `out-of-viewport` | interactivo total o parcialmente fuera del viewport (exento si hay ancestro scrollable: se alcanza desplazando el contenedor) |
+| 5 | `overlap` | dos interactivos visibles solapados. Exenciones: overlay de pantalla completa ↔ contenido detrás; fijo ↔ flujo solo en **reposo**: CTA principal (`.btn`) que cabe en el viewport, ≥50% cubierto por el elemento fijo (barra/header), fuera de contenedores scrollables |
+| 6 | `target-min` | interactivo <24px (WCAG 2.2 AA 2.5.8). **FAIL en contexto táctil** (<1024px); WARN en escritorio ("documentado") porque los enlaces compactos existen a todas las resoluciones y el escritorio debe quedar idéntico |
+| 7 | `target-small` | interactivo <44px (objetivo táctil recomendado) → WARN en táctil |
+| 8 | `action-bar-spacer` | barra inferior móvil más alta que el espaciador del layout → FAIL |
+
+Exenciones deliberadas (documentadas aquí como decisiones de auditoría):
+
+- **Honeypot de `/contacto`** (`input#website` con `tabindex="-1"` dentro de `sr-only`):
+  no es interactivo real para usuarios ni bots legítimos.
+- **Inputs con contenido largo**: el scroll interno de inputs/textarea/select es nativo
+  y correcto; no es clipping.
+- **Elementos en contenedor scrollable** (p. ej. `.chips-row` en móvil): alcanzables por
+  scroll del contenedor, no están "fuera".
+- **Coincidencia de pliegue**: controles utilitarios de mitad de página (chips, enlaces de
+  tarjetas, enlaces de texto) pueden caer tras la barra inferior en una altura puntual del
+  viewport; garantizarlos a todas las alturas es imposible y el scroll los revela. Solo se
+  marca como defecto el CTA principal (`.btn`) tapado **en reposo** (carga inicial).
+- **target-min en escritorio**: WARN documentado (ver regla 6).
+
+Las animaciones se consumen de forma determinista antes de medir (finitas → `finish()`,
+infinitas → pausa en t=0): los solapes transitorios a mitad de animación no son defectos.
+
+## 2. Resultados del baseline
+
+**900 incidencias: 211 FAIL · 689 WARN** (reporte: `qa-artifacts/audit-report.json`;
+capturas: `qa-artifacts/baseline/`).
+
+| Tipo | Total | Nivel |
+| --- | --- | --- |
+| `target-small` (<44px táctil) | 635 | WARN |
+| `target-min` (<24px) | 158 | 104 FAIL (táctil) · 54 WARN (escritorio) |
+| `out-of-viewport` | 36 | FAIL (síntomas ADM-001/002/003) |
+| `doc-overflow` | 27 | FAIL |
+| `overlap` | 8 | FAIL (4 defectos reales, ver PUB-002/003/004) |
+| `clipped` | 12 | FAIL (ADM-003) |
+| `clipped-interactive` | 8 | FAIL (ADM-003) |
+| `action-bar-spacer` | 16 | FAIL (MOB-001) |
+
+El 100% de los FAIL se explica por **11 defectos raíz** (inventario §3); los WARN
+`target-small` se catalogan en §4.
+
+## 3. Inventario de defectos
+
+Cada defecto se corrige en la fase indicada con su propio commit (`fix(ID): …`).
+
+### MOB-001 (Alta) — Barra inferior móvil ignora safe-areas y el espaciador es estático
+
+- **Síntoma (audit)**: 16× `action-bar-spacer`: la barra mide ~97px en zoom (py-4 + contenido
+  multilínea) mientras el espaciador del layout es fijo `h-[50px]` → el último contenido de
+  toda página pública queda tras la barra. En iOS con notch (env(safe-area-inset-bottom))
+  la barra además tapa la zona de gesto.
+- **Causa raíz**: `src/index.html` sin `viewport-fit=cover`; `mobile-action-bar.component.html`
+  sin `padding-bottom: env(safe-area-inset-bottom)`; `public-layout.component.html` con
+  espaciador de altura hardcodeada.
+- **Corrección (Fase 1)**: `viewport-fit=cover`; la barra expone su altura real como variable
+  CSS `--action-bar-h` (medida con `ResizeObserver`); el espaciador usa esa variable;
+  `env(safe-area-inset-bottom)` en la barra. Extensible a header/toasts fijos.
+- **Aceptación**: auditoría sin `action-bar-spacer`; barra y espaciador sincronizados en
+  320/390/768 y con zoom 200%.
+
+### MOB-002 (Media) — Menú admin móvil sin accesibilidad completa
+
+- **Síntoma**: botón toggle del menú (`admin-layout`) con 40×40px (<44 objetivo) y sin
+  `aria-expanded`/control de foco; el scroll del body no se bloquea con el menú abierto.
+- **Corrección (Fase 1)**: `aria-expanded` + `aria-controls`, tamaño 44px, bloqueo de scroll,
+  cierre con Escape.
+- **Aceptación**: navegación por teclado/lector en `/admin` móvil sin regresiones (specs
+  unitarias de componente).
+
+### ADM-001 (Alta) — El layout admin reserva el sidebar dos veces (banda 768–1023)
+
+- **Síntoma (audit)**: `/admin/servicios/nuevo` y `/admin/servicios/:id` desbordan +6px @320,
+  **+106px @768×1024**, +30px landscape; inputs del formulario quedan 73px fuera del viewport
+  (`input#name` en 585..841 vs 768); con zoom +330/+260px. El ancho útil de `main` a 768 es
+  de solo **176px**.
+- **Causa raíz**: `admin-layout.component.html:43` — `md:pl-64` en la columna de contenido
+  cuando el `aside` (sidebar, `hidden md:flex w-64`) ya está **en flujo** (sticky): se
+  descuentan 256px dos veces.
+- **Corrección (Fase 3)**: `md:pl-64` → `lg:pl-64`. En ≥1024 el layout es idéntico (el sidebar
+  también pasa a estar en flujo); en 768–1023 `main` queda con 432px útiles.
+- **Aceptación**: cero `doc-overflow`/`out-of-viewport` en rutas admin a 768/844×390 y zoom;
+  capturas de escritorio sin cambios.
+
+### ADM-002 (Alta) — Ítems de grid/flex sin `min-width: 0` en admin
+
+- **Síntoma (audit)**: `/admin/mensajes` desborda +65px @320, +25 @360, +149 @768, +73
+  landscape; zoom +435/+365px; con email extremo (data001) +1045/+975/+1129px. El `article`
+  de cada mensaje mide 365px de ancho a 320 (avatar 44 + gap 16 + email `truncate` nowrap
+  de 254px): la pista implícita `minmax(auto, 1fr)` se expande al min-content.
+- **Causa raíz**: `article` (mensajes), `section.panel` (formularios de servicio/proyecto) y
+  filas de listados no declaran `min-width: 0`, y el texto largo no está acotado
+  (`truncate`/`line-clamp`/`overflow-wrap`).
+- **Corrección (Fase 3)**: `min-w-0` en los ítems + `truncate`/`line-clamp-2` en texto
+  compacto + `overflow-wrap` en texto largo.
+- **Aceptación**: `/admin/mensajes` sin desbordes en todos los datasets.
+
+### ADM-003 (Alta) — Tablas admin recortadas por el contenedor `overflow-hidden`
+
+- **Síntoma (audit)**: 12× `clipped` + 8× `clipped-interactive`: el wrapper
+  `div.mt-10.overflow-hidden.rounded-sm` recorta la columna de acciones (badge/botones)
+  12–96px en 768–1023, landscape, zoom y data001 (los `grid-cols-12` de fila se comprimen
+  a 432px útiles por ADM-001 y el contenido sobresale del wrapper redondeado).
+- **Corrección (Fase 3)**: apilar cada fila como tarjeta hasta `lg` ( breakpoint de fila
+  `md:grid-cols-12` → `lg:grid-cols-12`, header visible solo ≥lg). Escritorio idéntico.
+- **Aceptación**: cero `clipped`/`clipped-interactive` en rutas de listados admin.
+
+### PUB-001 (Alta) — `scroll-cue` del hero mide 108×16px
+
+- **Síntoma (audit)**: `target-min` FAIL en móvil y WARN en escritorio: el enlace
+  "Descubrir" del hero no cumple 24px de área interactiva.
+- **Corrección (Fase 2)**: área táctil ≥24px (padding vertical en el enlace) sin cambiar
+  el aspecto del texto.
+- **Aceptación**: `a.scroll-cue` ≥24px en todos los viewports.
+
+### PUB-002 (Alta) — CTAs del hero tras la barra en reposo (320×568)
+
+- **Síntoma (audit)**: 4× `overlap`: a 320×568 el CTA "Ver obras" queda 66% cubierto por
+  la barra inferior y "Hablemos" bajo el pliegue (el hero mide 620px de alto mínimo contra
+  un viewport de 568px; con el título real del seed los CTAs caen en 504..548/560..604).
+- **Corrección (Fase 2)**: compactar el espaciado del hero **solo en `<sm`** (pt, mt y gap
+  de la pila de contenido: ahorro ≥85px) para que ambos CTAs queden sobre la barra en
+  reposo. `≥sm` intacto → escritorio idéntico.
+- **Aceptación**: 0 `overlap` en `/` @320×568 (baseline y states).
+
+### PUB-003 (Alta) — Botón "Llamar" de /contacto 100% tras la barra (360×800)
+
+- **Síntoma (audit)**: 2× `overlap` (160×44px cubiertos). La columna de información duplica
+  las acciones de la barra fija (WhatsApp/Llamar) y en móviles una de ellas cae tras la
+  barra en reposo.
+- **Corrección (Fase 2)**: ocultar los CTAs directos (WhatsApp/Llamar) de la columna de
+  información **en `<lg`** (la barra ya ofrece ambas acciones); se mantienen ≥lg. No es
+  un rediseño: es eliminar la duplicación que la propia barra resuelve.
+- **Aceptación**: 0 `overlap` en `/contacto` en todos los viewports; ≥lg sin cambios.
+
+### PUB-004 (Media) — CTA del 404 tras la barra en reposo (320×568)
+
+- **Síntoma (audit)**: 2× `overlap`: "Volver al inicio" queda 61% cubierto (27px de 44).
+- **Corrección (Fase 2)**: `padding-bottom` adicional en la sección del 404 solo en móvil
+  (usando la variable `--action-bar-h` de MOB-001).
+- **Aceptación**: 0 `overlap` en `/no-encontrada` @320×568.
+
+### PUB-005 (Media) — Enlaces de texto <24px en contexto táctil
+
+- **Síntoma (audit)**: 104 FAIL `target-min` en táctil: redes sociales y legales del footer
+  (17px), enlaces de contacto del footer, "Volver" de detalle de proyecto, enlaces FAQ de
+  servicios, "Ver servicio" de tarjetas, "Volver al inicio" del 404. En escritorio son WARN
+  documentados.
+- **Corrección (Fase 2)**: bump del área táctil con `max-lg:py-*` (padding vertical solo en
+  <1024): el aspecto en escritorio no cambia; en móvil los enlaces ganan área sin alterar
+  el texto.
+- **Aceptación**: 0 FAIL `target-min` en rutas públicas táctiles.
+
+### PUB-006 (Media) — Zoom 200%: palabras largas rompen el layout
+
+- **Síntoma (audit)**: `/` +72px @320 (sección "02 / Lo que hacemos": la palabra más larga
+  del h2 a 72px de fuente supera la pista `minmax(auto, 1fr)`), `/proyectos/casa-ladera`
+  +9px, `/` +2px @390.
+- **Corrección (Fase 2)**: `overflow-wrap: break-word` en headings a nivel global
+  (`h1–h4` en `styles.css`): solo rompe cuando una palabra excede la caja; en escritorio
+  nunca se activa.
+- **Aceptación**: 0 `doc-overflow` en fase zoom (rutas públicas).
+
+### DATA-001 (Alta) — Contenido dinámico extremo sin protección
+
+- **Síntoma (audit)**: detalle de proyecto extremo +85/+15px y **+1601px @768**
+  (`external_url` de 120 caracteres y `key_figures` con palabras de 60+); `/admin/mensajes`
+  con email extremo +1045/+975/+1129px; enlace FAQ de servicio extremo mide 20×99px
+  (`target-min` FAIL); chips de categorías extremas fuerzan filas enormes (coincidencia de
+  pliegue @768, ver §1.3).
+- **Causa raíz**: texto dinámico sin `overflow-wrap`/`min-w-0`/`truncate` en los puntos de
+  render (detalle público de proyecto, inbox de mensajes, FAQ, chips).
+- **Corrección (Fase 3, junto con ADM-002)**: `overflow-wrap: anywhere` en texto dinámico
+  largo, `min-w-0` en los contenedores flex/grid, `truncate` en spots compactos (slugs,
+  emails, labels de chips con `title`).
+- **Aceptación**: 0 `doc-overflow` en fase data001.
+
+### ADM-004 (Media) — Enlaces "Volver" del admin <24px
+
+- **Síntoma (audit)**: `target-min` FAIL en admin: enlaces `a.inline-flex.items-center.gap-2`
+  (17–20px) y `a.text-xs.font-bold.uppercase` de las cabeceras de formularios.
+- **Corrección (Fase 3)**: mismo patrón de bump táctil `max-lg:py-*` que PUB-005.
+- **Aceptación**: 0 FAIL `target-min` en rutas admin táctiles.
+
+## 4. Catálogo de WARNs (<44px en táctil) — decisión diferida a Fase 4
+
+635 WARN `target-small`. Principales (selector × ocurrencias):
+
+| Elemento | Ocurrencias | Tamaño | Nota |
+| --- | --- | --- | --- |
+| `a.group.relative.flex` (nav lateral admin) | 192 | 224×40 | 40px de alto |
+| `button.flex.h-10.w-10` (toggle menú admin) | 92 | 40×40 | ver MOB-002 |
+| `a.group.flex.min-w-0` (brand header) | 80 | 220–264×40 | |
+| `button.flex.items-center.gap-2` (logout admin) | 70 | 32×28 | |
+| `button/a.btn.btn-outline.btn-sm` (acciones admin) | 86 | 98–126×36 | 36px ≥24 AA |
+| `button.border.border-border.font-bold` (CMS, sin `.btn`) | 22 | 104–275×32–34 | unificar criterio |
+| `a.mt-7.inline-flex.items-center` ("Ver servicio") | 15 | 265×36 | ≥24 AA |
+| `label.inline-flex.cursor-pointer` (uploads) | 9 | 142–216×35–42 | |
+
+Cumplen WCAG 2.2 AA (≥24px) pero no el objetivo táctil recomendado de 44px. En Fase 4 se
+decide por elemento: bump móvil-only (p. ej. `h-11`, `py-*`) o aceptar y documentar, con el
+criterio de que el escritorio ≥1024 no cambia. El honeypot (`tabindex="-1"`) ya está
+excluido de la auditoría.
+
+## 5. Plan de ejecución (fases 1–5)
+
+| Fase | Contenido | Defectos |
+| --- | --- | --- |
+| 1 | Móvil base: safe-areas, variable `--action-bar-h`, spacer sincronizado, menú admin accesible | MOB-001, MOB-002 |
+| 2 | Páginas públicas: hero, contacto, 404, touch targets de enlaces, zoom tolerante | PUB-001…006 |
+| 3 | Admin: sidebar, `min-w-0`, tablas apiladas, texto extremo | ADM-001…004, DATA-001 |
+| 4 | Catálogo de WARNs <44px: bump táctil móvil-only o aceptar documentado | §4 |
+| 5 | QA end-to-end: specs e2e con `inspectInPage` (QA-001), snapshots visuales vs baseline (QA-002), rutas admin faltantes (QA-003), WebKit+Android (QA-004), verificación táctil (QA-005) | — |
+
+Criterios de aceptación por fase: `pnpm lint`, `pnpm test:ci` (214 specs) y `pnpm build`
+en verde; auditoría re-ejecutada sin los FAIL del alcance de la fase; capturas de escritorio
+(1024/1440/1920) sin diferencias visuales.
+
+## 6. Reproducir la auditoría
+
+```bash
+pnpm build                       # la auditoría sirve dist/ (tools/serve-dist.mjs)
+node tools/responsive-audit.mjs  # ~13 min; exit 1 si hay FAIL (esperado en baseline)
+node tools/responsive-audit.mjs --only zoom,data001   # fases sueltas
+```
+
+El reporte JSON y las capturas quedan en `qa-artifacts/`. La auditoría nunca toca bases de
+datos reales: Supabase se intercepta con mocks deterministas (`tools/audit-fixtures.mjs`).

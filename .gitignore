@@ -54,6 +54,9 @@ Thumbs.db
 /.lighthouseci/
 .vercel
 
+# Auditoría responsive: reporte y capturas se regeneran con tools/responsive-audit.mjs
+/qa-artifacts/
+
 # Supabase CLI (archivos generados)
 supabase/.temp/
 supabase/.branches/
