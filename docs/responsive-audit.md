@@ -221,10 +221,14 @@ Cada defecto se corrige en la fase indicada con su propio commit (`fix(ID): …`
   min-content por encima del viewport al 200%.
 - **Corrección (Fase 2)**: `grid-cols-[minmax(0,1fr)]` base + `min-w-0` en hijos de los grids
   de home/servicios/proyecto y detalle de servicio; la fila de servicios usa
-  `grid-cols-[auto_minmax(0,1fr)_auto]` en `<md`; CTA extremo con `max-w-full`. ≥lg intacto.
+  `.service-preview-row` (`auto minmax(0,1fr) auto` en `<md`, 12 columnas en `md`); gaps de
+  grillas escalonados `gap-6 md:gap-10 lg:gap-*` para que `gap-14` no coma el viewport con
+  zoom 150%; CTA extremo con `max-w-full`. ≥lg intacto.
 - **Aceptación**: 0 `doc-overflow` en fase zoom (rutas públicas).
 - **Estado (2026-11-17)**: corregido en FASE 2. Antes: `/` +72px @320, +2px @390;
-  `/proyectos/casa-ladera` +9px @320. Después: 0 `doc-overflow` en zoom.
+  `/proyectos/casa-ladera` +9px @320. Después: 0 `doc-overflow` en zoom 200% (auditoría) y
+  12/12 specs de zoom 150% de `e2e/responsive-overflow.spec.ts` en verde (320–1920, incluidos
+  768×1024 y 844×390).
 
 ### DATA-001 (Alta) — Contenido dinámico extremo sin protección
 
@@ -291,11 +295,18 @@ en verde; auditoría re-ejecutada sin los FAIL del alcance de la fase; capturas 
   reporte preservado en `qa-artifacts/baseline-audit-report.json`.
 - **FASE 1** (2026-11-17): `6c67da9` (MOB-001), `183fe49` (MOB-002). `pnpm lint`,
   `pnpm build` y `pnpm test:ci` en verde.
-- **FASE 2** (2026-11-17): `pnpm lint`, `pnpm build`, `pnpm test:ci` (214/214) en verde.
+- **FASE 2** (2026-11-17): `a850b42` (código), `e06b2cf` (docs) y `a09d219` (seguimiento QA).
+  `pnpm lint`, `pnpm build`, `pnpm test:ci` (214/214) en verde.
   `node tools/responsive-audit.mjs --only baseline,states,landscape,zoom,data001 --out
   qa-artifacts/after/fase2`: **0 FAIL en rutas públicas** (antes 60 FAIL en
   `baseline,states,landscape` + 10 FAIL en `zoom,data001`). Capturas after en
   `qa-artifacts/after/fase2/`. Quedan FAIL en admin para Fase 3/4.
+- **Seguimiento QA-001** (2026-11-17): `pnpm exec playwright test e2e/responsive-overflow.spec.ts -g
+  "zoom de texto 150%" --reporter=line`: 12/12 en verde tras `a09d219`. `pnpm test:e2e` sigue
+  con 2 fallos **no responsive** y no introducidos por esta rama: `public-flows.spec.ts:49`
+  cuenta 0 tarjetas antes de que cargue el listado y entonces espera el estado vacío;
+  `password-recovery.spec.ts:39` muestra `alert: Failed to fetch` (Supabase no alcanzable en
+  el entorno). `pnpm test:visual` y `pnpm test:perf` terminan en verde.
 
 ## 6. Reproducir la auditoría
 
