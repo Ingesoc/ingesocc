@@ -129,6 +129,8 @@ Cada defecto se corrige en la fase indicada con su propio commit (`fix(ID): …`
   también pasa a estar en flujo); en 768–1023 `main` queda con 432px útiles.
 - **Aceptación**: cero `doc-overflow`/`out-of-viewport` en rutas admin a 768/844×390 y zoom;
   capturas de escritorio sin cambios.
+- **Estado (2026-11-17)**: corregido en `4da3c69`. `md:pl-64` → `lg:pl-64`; 0 `doc-overflow`
+  en `/admin/servicios/nuevo`, `/admin/servicios/:id` y el resto de rutas admin.
 
 ### ADM-002 (Alta) — Ítems de grid/flex sin `min-width: 0` en admin
 
@@ -142,6 +144,11 @@ Cada defecto se corrige en la fase indicada con su propio commit (`fix(ID): …`
 - **Corrección (Fase 3)**: `min-w-0` en los ítems + `truncate`/`line-clamp-2` en texto
   compacto + `overflow-wrap` en texto largo.
 - **Aceptación**: `/admin/mensajes` sin desbordes en todos los datasets.
+- **Estado (2026-11-17)**: corregido en `4da3c69`. `cardClass` usa
+  `w-full min-w-0 max-w-full break-words`; email/asunto/mensaje con `overflow-wrap: anywhere`;
+  controles en `basis-full sm:basis-auto`; 0 `doc-overflow` en normal, zoom 200 % y `extreme`.
+  El formulario de servicio también usa `min-w-0` en `form`, `section` y campos, con grid de
+  dos columnas recién en `lg`.
 
 ### ADM-003 (Alta) — Tablas admin recortadas por el contenedor `overflow-hidden`
 
@@ -149,9 +156,14 @@ Cada defecto se corrige en la fase indicada con su propio commit (`fix(ID): …`
   `div.mt-10.overflow-hidden.rounded-sm` recorta la columna de acciones (badge/botones)
   12–96px en 768–1023, landscape, zoom y data001 (los `grid-cols-12` de fila se comprimen
   a 432px útiles por ADM-001 y el contenido sobresale del wrapper redondeado).
-- **Corrección (Fase 3)**: apilar cada fila como tarjeta hasta `lg` ( breakpoint de fila
-  `md:grid-cols-12` → `lg:grid-cols-12`, header visible solo ≥lg). Escritorio idéntico.
+- **Corrección (Fase 3)**: se elimina `overflow-hidden` del wrapper y cada fila se apila como
+  tarjeta hasta `xl` (`md:grid-cols-12` → `xl:grid-cols-12`, header visible solo ≥xl). El
+  breakpoint sube a `xl` porque a 1024×768 el contenido útil sigue siendo 512px y se
+  recortaban 12px en testimonios; ≥1280 queda idéntico. Se añade `min-w-0`/`flex-wrap` en
+  celdas y acciones, y `.badge` permite `max-width: 100%` + `overflow-wrap: anywhere`.
 - **Aceptación**: cero `clipped`/`clipped-interactive` en rutas de listados admin.
+- **Estado (2026-11-17)**: corregido en `4da3c69`. 0 `clipped` en proyectos, servicios y
+  testimonios en baseline, landscape, zoom y `extreme`.
 
 ### PUB-001 (Alta) — `scroll-cue` del hero mide 108×16px
 
@@ -243,10 +255,11 @@ Cada defecto se corrige en la fase indicada con su propio commit (`fix(ID): …`
   largo, `min-w-0` en los contenedores flex/grid, `truncate` en spots compactos (slugs,
   emails, labels de chips con `title`).
 - **Aceptación**: 0 `doc-overflow` en fase data001.
-- **Estado (2026-11-17)**: corregido en FASE 2 para el detalle público de proyecto:
-  `dl > div` con `min-w-0`, `dt/dd` con `break-words`, CTA final `max-w-full shrink-0` y breadcrumb
-  de servicio protegido. Antes +85/+15px @320/390 (y +1601px @768 en baseline); después 0 `doc-overflow`
-  en rutas públicas del dataset `extreme`. Admin (`/admin/mensajes`, etc.) queda para Fase 3.
+- **Estado (2026-11-17)**: corregido en FASE 2 para el detalle público de proyecto y en FASE 3
+  para admin. Público: `dl > div` con `min-w-0`, `dt/dd` con `break-words`, CTA final
+  `max-w-full shrink-0` y breadcrumb de servicio protegido. Admin: `min-w-0` + `overflow-wrap:
+  anywhere` en mensajes y badges. Antes +85/+15px @320/390 (público) y +1045/+975/+1129px
+  (`/admin/mensajes`); después 0 `doc-overflow` en todo el dataset `extreme`.
 
 ### ADM-004 (Media) — Enlaces "Volver" del admin <24px
 
@@ -254,6 +267,8 @@ Cada defecto se corrige en la fase indicada con su propio commit (`fix(ID): …`
   (17–20px) y `a.text-xs.font-bold.uppercase` de las cabeceras de formularios.
 - **Corrección (Fase 3)**: mismo patrón de bump táctil `max-lg:py-*` que PUB-005.
 - **Aceptación**: 0 FAIL `target-min` en rutas admin táctiles.
+- **Estado (2026-11-17)**: corregido por el padding táctil global de FASE 2 (`a:not(.btn)` en
+  `<64rem`), verificado en la auditoría final: 0 FAIL `target-min` en admin.
 
 ## 4. Catálogo de WARNs (<44px en táctil) — decisión diferida a Fase 4
 
@@ -302,11 +317,17 @@ en verde; auditoría re-ejecutada sin los FAIL del alcance de la fase; capturas 
   `baseline,states,landscape` + 10 FAIL en `zoom,data001`). Capturas after en
   `qa-artifacts/after/fase2/`. Quedan FAIL en admin para Fase 3/4.
 - **Seguimiento QA-001** (2026-11-17): `pnpm exec playwright test e2e/responsive-overflow.spec.ts -g
-  "zoom de texto 150%" --reporter=line`: 12/12 en verde tras `a09d219`. `pnpm test:e2e` sigue
-  con 2 fallos **no responsive** y no introducidos por esta rama: `public-flows.spec.ts:49`
-  cuenta 0 tarjetas antes de que cargue el listado y entonces espera el estado vacío;
-  `password-recovery.spec.ts:39` muestra `alert: Failed to fetch` (Supabase no alcanzable en
-  el entorno). `pnpm test:visual` y `pnpm test:perf` terminan en verde.
+  "zoom de texto 150%" --reporter=line`: 12/12 en verde tras `a09d219`. `pnpm test:e2e` final:
+  67 passed / 5 skipped / 1 failed; el único fallo restante es `password-recovery.spec.ts:39`,
+  que muestra `alert: Failed to fetch` (Supabase no alcanzable en el entorno). En una ejecución
+  intermedia `public-flows.spec.ts:49` contó 0 tarjetas antes de cargar el listado y esperó el
+  estado vacío; en la ejecución final pasó (carrera de datos, no regression responsive).
+- **FASE 3/4** (2026-11-17): `4da3c69` (código). Antes: 77 FAIL admin en
+  `baseline,states,landscape,zoom,data001`. Después: **0 FAIL admin y 0 FAIL global**.
+  `pnpm lint`, `pnpm build`, `pnpm test:ci` (214/214), `pnpm test:visual` y `pnpm test:perf`
+  en verde. Auditoría final
+  `node tools/responsive-audit.mjs --only baseline,states,landscape,zoom,data001 --out
+  qa-artifacts/after/fase3`: **ALL FAIL 0**. Capturas en `qa-artifacts/after/fase3/`.
 
 ## 6. Reproducir la auditoría
 
