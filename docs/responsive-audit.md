@@ -98,6 +98,10 @@ Cada defecto se corrige en la fase indicada con su propio commit (`fix(ID): …`
   `env(safe-area-inset-bottom)` en la barra. Extensible a header/toasts fijos.
 - **Aceptación**: auditoría sin `action-bar-spacer`; barra y espaciador sincronizados en
   320/390/768 y con zoom 200%.
+- **Estado (2026-11-17)**: corregido en `6c67da9`. Verificado a 320×568/390×844/768×1024/
+  844×390: `barH 49.5`, `spacerH 50`, `--action-bar-h: 50px`, `viewport-fit=cover`.
+  Nota: Chromium emulado reporta `--safe-bottom: 0px`; el `env()` se verifica en la fuente
+  CSS y queda pendiente de prueba en dispositivo iOS real.
 
 ### MOB-002 (Media) — Menú admin móvil sin accesibilidad completa
 
@@ -107,6 +111,10 @@ Cada defecto se corrige en la fase indicada con su propio commit (`fix(ID): …`
   cierre con Escape.
 - **Aceptación**: navegación por teclado/lector en `/admin` móvil sin regresiones (specs
   unitarias de componente).
+- **Estado (2026-11-17)**: corregido en `183fe49`. Verificado a 320×568 y 568×320: etiqueta
+  `Cerrar menú del panel`, `aria-expanded=true`, foco en el primer enlace, scroll del body
+  bloqueado, Escape devuelve el foco al toggle y limpia el bloqueo. A 844×390 el toggle no
+  aplica porque el layout ya usa sidebar ≥md.
 
 ### ADM-001 (Alta) — El layout admin reserva el sidebar dos veces (banda 768–1023)
 
@@ -152,6 +160,9 @@ Cada defecto se corrige en la fase indicada con su propio commit (`fix(ID): …`
 - **Corrección (Fase 2)**: área táctil ≥24px (padding vertical en el enlace) sin cambiar
   el aspecto del texto.
 - **Aceptación**: `a.scroll-cue` ≥24px en todos los viewports.
+- **Estado (2026-11-17)**: corregido en FASE 2. `src/styles.css` aplica
+  `padding-block: 0.25rem` a `a:not(.btn)` solo en `<64rem`; 0 FAIL `target-min` en rutas
+  públicas táctiles.
 
 ### PUB-002 (Alta) — CTAs del hero tras la barra en reposo (320×568)
 
@@ -162,6 +173,8 @@ Cada defecto se corrige en la fase indicada con su propio commit (`fix(ID): …`
   de la pila de contenido: ahorro ≥85px) para que ambos CTAs queden sobre la barra en
   reposo. `≥sm` intacto → escritorio idéntico.
 - **Aceptación**: 0 `overlap` en `/` @320×568 (baseline y states).
+- **Estado (2026-11-17)**: corregido en FASE 2. Hero usa `min-h-[100svh]` solo en `<sm`,
+  `pb-16`, `pt-16`, gap 6 y `pt-6`; 0 `overlap` en `/` (baseline/states).
 
 ### PUB-003 (Alta) — Botón "Llamar" de /contacto 100% tras la barra (360×800)
 
@@ -172,6 +185,8 @@ Cada defecto se corrige en la fase indicada con su propio commit (`fix(ID): …`
   información **en `<lg`** (la barra ya ofrece ambas acciones); se mantienen ≥lg. No es
   un rediseño: es eliminar la duplicación que la propia barra resuelve.
 - **Aceptación**: 0 `overlap` en `/contacto` en todos los viewports; ≥lg sin cambios.
+- **Estado (2026-11-17)**: corregido en FASE 2. CTAs directos ocultos en `<lg`
+  (`hidden lg:grid`); 0 `overlap` en `/contacto` en todos los viewports.
 
 ### PUB-004 (Media) — CTA del 404 tras la barra en reposo (320×568)
 
@@ -179,6 +194,8 @@ Cada defecto se corrige en la fase indicada con su propio commit (`fix(ID): …`
 - **Corrección (Fase 2)**: `padding-bottom` adicional en la sección del 404 solo en móvil
   (usando la variable `--action-bar-h` de MOB-001).
 - **Aceptación**: 0 `overlap` en `/no-encontrada` @320×568.
+- **Estado (2026-11-17)**: corregido en FASE 2. Sección compacta en `<sm` (`py-12`,
+  `text-[4.5rem]`, h1 `text-3xl`) y `pb-[var(--action-bar-h,50px)]`; 0 `overlap` en 404.
 
 ### PUB-005 (Media) — Enlaces de texto <24px en contexto táctil
 
@@ -190,16 +207,24 @@ Cada defecto se corrige en la fase indicada con su propio commit (`fix(ID): …`
   <1024): el aspecto en escritorio no cambia; en móvil los enlaces ganan área sin alterar
   el texto.
 - **Aceptación**: 0 FAIL `target-min` en rutas públicas táctiles.
+- **Estado (2026-11-17)**: corregido en FASE 2 junto con PUB-001; breadcrumb de detalle de
+  servicio usa `min-w-6 shrink-0` y el nombre `min-w-0 break-words`. El propio link de
+  breadcrumb ya no se comprime a 20px con datos extremos.
 
 ### PUB-006 (Media) — Zoom 200%: palabras largas rompen el layout
 
 - **Síntoma (audit)**: `/` +72px @320 (sección "02 / Lo que hacemos": la palabra más larga
   del h2 a 72px de fuente supera la pista `minmax(auto, 1fr)`), `/proyectos/casa-ladera`
   +9px, `/` +2px @390.
-- **Corrección (Fase 2)**: `overflow-wrap: break-word` en headings a nivel global
-  (`h1–h4` en `styles.css`): solo rompe cuando una palabra excede la caja; en escritorio
-  nunca se activa.
+- **Causa raíz (confirmada)**: no era el `overflow-wrap` global (ya presente en `body`), sino
+  pistas de grid implícitas `minmax(auto, 1fr)` y un flex item `shrink-0` que forzaban el
+  min-content por encima del viewport al 200%.
+- **Corrección (Fase 2)**: `grid-cols-[minmax(0,1fr)]` base + `min-w-0` en hijos de los grids
+  de home/servicios/proyecto y detalle de servicio; la fila de servicios usa
+  `grid-cols-[auto_minmax(0,1fr)_auto]` en `<md`; CTA extremo con `max-w-full`. ≥lg intacto.
 - **Aceptación**: 0 `doc-overflow` en fase zoom (rutas públicas).
+- **Estado (2026-11-17)**: corregido en FASE 2. Antes: `/` +72px @320, +2px @390;
+  `/proyectos/casa-ladera` +9px @320. Después: 0 `doc-overflow` en zoom.
 
 ### DATA-001 (Alta) — Contenido dinámico extremo sin protección
 
@@ -214,6 +239,10 @@ Cada defecto se corrige en la fase indicada con su propio commit (`fix(ID): …`
   largo, `min-w-0` en los contenedores flex/grid, `truncate` en spots compactos (slugs,
   emails, labels de chips con `title`).
 - **Aceptación**: 0 `doc-overflow` en fase data001.
+- **Estado (2026-11-17)**: corregido en FASE 2 para el detalle público de proyecto:
+  `dl > div` con `min-w-0`, `dt/dd` con `break-words`, CTA final `max-w-full shrink-0` y breadcrumb
+  de servicio protegido. Antes +85/+15px @320/390 (y +1601px @768 en baseline); después 0 `doc-overflow`
+  en rutas públicas del dataset `extreme`. Admin (`/admin/mensajes`, etc.) queda para Fase 3.
 
 ### ADM-004 (Media) — Enlaces "Volver" del admin <24px
 
@@ -255,6 +284,18 @@ excluido de la auditoría.
 Criterios de aceptación por fase: `pnpm lint`, `pnpm test:ci` (214 specs) y `pnpm build`
 en verde; auditoría re-ejecutada sin los FAIL del alcance de la fase; capturas de escritorio
 (1024/1440/1920) sin diferencias visuales.
+
+### Registro de ejecución
+
+- **FASE 0** (2026-11-10): `ae0cedf`. Baseline 247 capturas en `qa-artifacts/baseline/`;
+  reporte preservado en `qa-artifacts/baseline-audit-report.json`.
+- **FASE 1** (2026-11-17): `6c67da9` (MOB-001), `183fe49` (MOB-002). `pnpm lint`,
+  `pnpm build` y `pnpm test:ci` en verde.
+- **FASE 2** (2026-11-17): `pnpm lint`, `pnpm build`, `pnpm test:ci` (214/214) en verde.
+  `node tools/responsive-audit.mjs --only baseline,states,landscape,zoom,data001 --out
+  qa-artifacts/after/fase2`: **0 FAIL en rutas públicas** (antes 60 FAIL en
+  `baseline,states,landscape` + 10 FAIL en `zoom,data001`). Capturas after en
+  `qa-artifacts/after/fase2/`. Quedan FAIL en admin para Fase 3/4.
 
 ## 6. Reproducir la auditoría
 
