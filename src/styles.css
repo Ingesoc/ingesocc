@@ -180,6 +180,14 @@
   --gutter: 1.25rem;
   --measure: 68ch;               /* ancho de lectura cómodo (~65–75 ch) */
 
+  /* Safe areas (iOS notch / Home Indicator). Con viewport-fit=cover el
+     navegador reporta los insets reales; sin él devuelven 0. Un único punto
+     de definición para todos los elementos fijos y sticky. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
   /* ── Radios y elevación ── */
   --radius: 0.125rem;            /* 2px */
   --elevation-1: 0 1px 2px 0 rgb(0 0 0 / 0.06);
@@ -275,6 +283,15 @@ body {
    badges y contenedores — idéntico en público y en el panel.
    ───────────────────────────────────────────────────────────── */
 @layer components {
+  /* Insets de seguridad para elementos fijos/sticky. Se suma al padding que
+     ya tenga el componente; en escritorio los insets son 0 y no hay cambio. */
+  .safe-area-inset {
+    padding-top: var(--safe-top);
+    padding-right: var(--safe-right);
+    padding-bottom: var(--safe-bottom);
+    padding-left: var(--safe-left);
+  }
+
   /* Contenedor editorial: ancho máximo + gutter central (tokens). */
   .wrap {
     width: 100%;

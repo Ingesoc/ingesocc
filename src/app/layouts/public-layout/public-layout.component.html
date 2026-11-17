@@ -9,7 +9,8 @@
 
 <app-site-footer />
 
-<!-- Reserva espacio para la barra de acciones fija en móvil (49,5 px) -->
-<div class="h-[50px] lg:hidden" aria-hidden="true"></div>
+<!-- Reserva espacio para la barra de acciones fija en móvil: misma altura
+     (--action-bar-h la publica la barra, con safe-area y zoom incluidos). -->
+<div class="h-[var(--action-bar-h,50px)] lg:hidden" aria-hidden="true"></div>
 
 <app-mobile-action-bar />
