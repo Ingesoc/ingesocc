@@ -248,6 +248,12 @@ body {
     text-decoration: inherit;
   }
 
+  @media (width < 64rem) {
+    a:not(.btn) {
+      padding-block: 0.25rem;
+    }
+  }
+
   /* Tolerancia a zoom de texto (WCAG 1.4.4/1.4.10): palabras o tokens largos
      (p. ej. emails, slugs, cifras) se parten SOLO cuando no caben en su línea,
      evitando desbordes horizontales al 150 % de tamaño de texto. */
