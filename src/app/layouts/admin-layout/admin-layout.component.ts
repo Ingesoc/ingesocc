@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, Injector, OnInit, afterNextRender, effect, inject, signal, viewChild, viewChildren } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NgSwitch, NgSwitchCase } from '@angular/common';
@@ -50,6 +50,9 @@ const ICONS = {
 export class AdminLayoutComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
+  private readonly mobileLinks = viewChildren<ElementRef<HTMLAnchorElement>>('mobileLink');
 
   /** Navegación del panel (compartida por sidebar desktop y menú móvil). */
   readonly navItems = [
@@ -73,7 +76,54 @@ export class AdminLayoutComponent implements OnInit {
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.syncSection());
+      .subscribe(() => {
+        this.syncSection();
+        this.closeMobileMenu();
+      });
+
+    // El drawer es fijo: bloquea el scroll del fondo solo mientras está abierto.
+    effect((onCleanup) => {
+      if (typeof document === 'undefined') return;
+      document.body.style.overflow = this.mobileMenuOpen() ? 'hidden' : '';
+      onCleanup(() => {
+        document.body.style.overflow = '';
+      });
+    });
+  }
+
+  @HostListener('document:keydown.escape')
+  private onEscape(): void {
+    if (!this.mobileMenuOpen()) return;
+    this.closeMobileMenu();
+    this.menuButton()?.nativeElement.focus();
+  }
+
+  @HostListener('document:keydown.tab', ['$event'])
+  private onTab(event: KeyboardEvent): void {
+    if (!this.mobileMenuOpen()) return;
+    const items: HTMLElement[] = [
+      this.menuButton()?.nativeElement,
+      ...this.mobileLinks().map((link) => link.nativeElement as HTMLElement),
+    ].filter((el): el is HTMLElement => el !== undefined && el.getClientRects().length > 0);
+
+    const first: HTMLElement | undefined = items[0];
+    const last: HTMLElement | undefined = items[items.length - 1];
+    if (!first || !last) return;
+
+    const active = document.activeElement as HTMLElement | null;
+    const outside = !active || (!items.includes(active) && active !== first);
+    if (event.shiftKey && (outside || active === first)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (outside || active === last)) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  @HostListener('window:resize')
+  private onResize(): void {
+    if (window.innerWidth >= 768) this.closeMobileMenu();
   }
 
   /** Resuelve la sección activa a partir de la URL (más específica primero). */
@@ -97,10 +147,21 @@ export class AdminLayoutComponent implements OnInit {
 
   toggleMobileMenu(): void {
     this.mobileMenuOpen.update((open) => !open);
+    if (this.mobileMenuOpen()) {
+      // El foco entra al menú DESPUÉS de que Angular retire [hidden].
+      afterNextRender(
+        () => this.mobileLinks()[0]?.nativeElement.focus(),
+        { injector: this.injector },
+      );
+    }
+  }
+
+  closeMobileMenu(): void {
+    this.mobileMenuOpen.set(false);
   }
 
   logout(): void {
-    this.mobileMenuOpen.set(false);
+    this.closeMobileMenu();
     void this.auth.logout();
     void this.router.navigate(['/admin/login']);
   }
