@@ -328,6 +328,12 @@ en verde; auditoría re-ejecutada sin los FAIL del alcance de la fase; capturas 
   en verde. Auditoría final
   `node tools/responsive-audit.mjs --only baseline,states,landscape,zoom,data001 --out
   qa-artifacts/after/fase3`: **ALL FAIL 0**. Capturas en `qa-artifacts/after/fase3/`.
+- **QA-004 / matriz completa** (2026-11-17): `E2E_BROWSERS=all pnpm test:e2e`: 250 passed /
+  57 skipped / 58 failed en Firefox, WebKit, mobile-safari y algún mobile-chrome. Los fallos
+  son `Target crashed`/`Target page, context or browser has been closed` y timeouts de arranque
+  en esos motores, no desbordes medidos; Chromium sigue en 67 passed / 1 failed
+  (`password-recovery`). Queda pendiente de reintentar en entorno con motores estables:
+  no se ha podido reproducir un defecto de layout propio en WebKit/Android.
 
 ## 6. Reproducir la auditoría
 
