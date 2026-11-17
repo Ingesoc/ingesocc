@@ -38,8 +38,8 @@
     </div>
   } @else {
     <!-- Tabla -->
-    <div class="mt-10 overflow-hidden rounded-sm border border-border bg-surface">
-      <div class="hidden grid-cols-12 items-center gap-4 border-b border-border bg-background px-6 py-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground md:grid">
+    <div class="mt-10 rounded-sm border border-border bg-surface">
+      <div class="hidden grid-cols-12 items-center gap-4 border-b border-border bg-background px-6 py-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground xl:grid">
         <div class="col-span-6">Servicio</div>
         <div class="col-span-1 text-center">Orden</div>
         <div class="col-span-2 text-center">Estado</div>
@@ -47,8 +47,8 @@
       </div>
 
       @for (service of adminServices(); track service.id) {
-        <div class="grid grid-cols-1 gap-4 border-b border-border px-6 py-4 last:border-b-0 md:grid-cols-12 md:items-center">
-          <div class="flex items-center gap-4 md:col-span-6">
+        <div class="grid grid-cols-1 gap-4 border-b border-border px-6 py-4 last:border-b-0 xl:grid-cols-12 xl:items-center">
+          <div class="flex min-w-0 items-center gap-4 xl:col-span-6">
             <div class="flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-secondary text-accent">
               @if (service.photoUrl) {
                 <img [src]="photoUrl(service)" [alt]="service.name" width="400" height="400" loading="lazy" decoding="async" class="h-full w-full object-cover" />
@@ -62,12 +62,12 @@
             </div>
           </div>
 
-          <div class="flex items-baseline justify-between gap-3 md:col-span-1 md:block md:text-center">
-            <span class="text-[10px] font-bold uppercase tracking-[0.18em] md:hidden">Orden</span>
+          <div class="flex items-baseline justify-between gap-3 xl:col-span-1 xl:block xl:text-center">
+            <span class="text-[10px] font-bold uppercase tracking-[0.18em] xl:hidden">Orden</span>
             <span class="text-sm">{{ service.sortOrder }}</span>
           </div>
-          <div class="md:col-span-2 md:text-center">
-            <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground md:hidden">Estado</span>
+          <div class="xl:col-span-2 xl:text-center">
+            <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground xl:hidden">Estado</span>
             @if (service.status === 'published') {
               <span class="badge badge-ok">Publicado</span>
             } @else {
@@ -75,7 +75,7 @@
             }
           </div>
 
-          <div class="flex items-center gap-1 md:col-span-3 md:justify-end">
+          <div class="flex min-w-0 flex-wrap items-center gap-1 xl:col-span-3 xl:justify-end">
             <a [routerLink]="['/admin/servicios', service.id]" class="btn btn-outline btn-sm border-border text-muted-foreground hover:border-accent">
               <svg lucidePencil aria-hidden="true" class="h-3.5 w-3.5" /> Editar
             </a>

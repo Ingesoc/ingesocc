@@ -456,8 +456,9 @@ body {
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    white-space: nowrap;
+    max-width: 100%;
     line-height: 1.4;
+    overflow-wrap: anywhere;
   }
   .badge-ok {
     background: var(--success-soft);
