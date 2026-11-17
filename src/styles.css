@@ -829,6 +829,19 @@ body {
 }
 
 @layer components {
+  /* Filas de servicios del home: columna de texto flexible sin min-content
+     forzado. La variante md usa 12 columnas para conservar el diseño original. */
+  .service-preview-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  @media (width >= 48rem) {
+    .service-preview-row {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+  }
+
   /* Timeline vertical (Fase 08 §8.2): línea que se dibuja al hacer scroll.
      Móvil: línea a la izquierda, una columna. Escritorio: línea al centro,
      hitos alternados a izquierda/derecha. */
