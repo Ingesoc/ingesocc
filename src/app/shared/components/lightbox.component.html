@@ -12,17 +12,17 @@
     (touchend)="onTouchEnd($event)"
   >
     <button type="button" (click)="closeLightbox(); stop($event)" aria-label="Cerrar galería"
-      class="absolute right-5 top-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-accent hover:text-primary md:right-8 md:top-8">
+      class="absolute right-5 top-5 z-10 flex h-11 w-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-accent hover:text-primary md:right-8 md:top-8">
       <svg lucideX class="h-5 w-5" />
     </button>
 
     @if (hasMultiple()) {
       <button type="button" (click)="prev(); stop($event)" aria-label="Imagen anterior"
-        class="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-accent hover:text-primary md:left-8">
+        class="absolute left-3 top-1/2 z-10 flex h-11 w-11 min-w-11 shrink-0 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-accent hover:text-primary md:left-8">
         <svg lucideChevronLeft class="h-5 w-5" />
       </button>
       <button type="button" (click)="next(); stop($event)" aria-label="Imagen siguiente"
-        class="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-accent hover:text-primary md:right-8">
+        class="absolute right-3 top-1/2 z-10 flex h-11 w-11 min-w-11 shrink-0 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-accent hover:text-primary md:right-8">
         <svg lucideChevronRight class="h-5 w-5" />
       </button>
     }

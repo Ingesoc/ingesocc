@@ -4,7 +4,7 @@
     <div class="absolute inset-0 bg-gradient-to-br from-primary via-primary to-[#221f1b]"></div>
     <div class="wrap relative pb-16 pt-36 md:pb-24 md:pt-48">
       <nav class="flex min-w-0 items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-white/50" aria-label="Ruta de página">
-        <a routerLink="/servicios" class="min-w-6 shrink-0 transition-colors hover:text-white">Servicios</a>
+        <a routerLink="/servicios" class="inline-flex min-h-11 min-w-6 shrink-0 items-center transition-colors hover:text-white">Servicios</a>
         <span class="text-accent">/</span>
         <span class="min-w-0 break-words text-white/80">{{ service.name }}</span>
       </nav>
@@ -81,7 +81,7 @@
             <p class="kicker mb-4 text-accent-deep">Proyectos relacionados</p>
             <h2 class="text-balance text-4xl font-bold tracking-[-0.02em] md:text-6xl">Obras que dan contexto</h2>
           </div>
-          <a routerLink="/proyectos" class="group inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-accent-deep transition-colors hover:text-foreground">
+          <a routerLink="/proyectos" class="group inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-accent-deep transition-colors hover:text-foreground">
             Ver todos
             <svg lucideArrowUpRight class="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </a>

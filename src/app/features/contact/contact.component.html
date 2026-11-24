@@ -50,7 +50,7 @@
           <div class="min-w-0">
             <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Escríbanos</p>
             @if (emailHref(); as href) {
-              <a [href]="href" class="mt-1.5 block [overflow-wrap:anywhere] text-base font-medium transition-colors hover:text-accent-deep">{{ email() }}</a>
+              <a [href]="href" class="mt-1.5 block min-h-11 [overflow-wrap:anywhere] text-base font-medium transition-colors hover:text-accent-deep">{{ email() }}</a>
             } @else {
               <p class="mt-1.5 [overflow-wrap:anywhere] text-base font-medium">{{ email() }}</p>
             }
@@ -63,7 +63,7 @@
           <div class="min-w-0">
             <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Llámenos</p>
             @if (phoneHref(); as href) {
-              <a [href]="href" class="mt-1.5 block [overflow-wrap:anywhere] text-base font-medium transition-colors hover:text-accent-deep">{{ phone() }}</a>
+              <a [href]="href" class="mt-1.5 block min-h-11 [overflow-wrap:anywhere] text-base font-medium transition-colors hover:text-accent-deep">{{ phone() }}</a>
             } @else {
               <p class="mt-1.5 [overflow-wrap:anywhere] text-base font-medium">{{ phone() }}</p>
             }
@@ -80,7 +80,7 @@
                 [href]="whatsappUrl()"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="mt-1.5 inline-flex items-center gap-1.5 [overflow-wrap:anywhere] text-base font-medium transition-colors hover:text-accent-deep"
+                class="mt-1.5 inline-flex min-h-11 items-center gap-1.5 [overflow-wrap:anywhere] text-base font-medium transition-colors hover:text-accent-deep"
               >
                 Escríbanos por WhatsApp
                 <svg lucideExternalLink aria-hidden="true" class="h-3.5 w-3.5 opacity-60" />

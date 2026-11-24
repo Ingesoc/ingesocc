@@ -1,8 +1,6 @@
 @import 'tailwindcss';
 
-/* Detección automática de contenido deshabilitada en este entorno (ruta con espacios + OneDrive):
-   se indica la fuente de clases explícitamente (Tailwind v4, `@source`). */
-@source "./src";
+@source ".";
 
 /* ─────────────────────────────────────────────────────────────
    FUENTE: Archivo (variable 100–900) autoalojada en /fonts.
@@ -388,7 +386,7 @@ body {
 
   /* Variante pequeña (icono + texto corto, p. ej. tablas admin). */
   .btn-sm {
-    min-height: 2.25rem;
+    min-height: 2.75rem;
     padding: 0 0.875rem;
     font-size: 0.625rem;
   }

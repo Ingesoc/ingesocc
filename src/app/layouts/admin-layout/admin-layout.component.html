@@ -19,7 +19,7 @@
           routerLinkActive="bg-white/[0.07] text-white"
           [routerLinkActiveOptions]="{ exact: item.exact }"
           [attr.aria-current]="isActive(item) ? 'page' : null"
-          class="group relative flex items-center gap-3 rounded-sm px-3 py-2.5 text-[13px] font-semibold text-white/60 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white"
+          class="group relative flex min-h-11 items-center gap-3 rounded-sm px-3 py-2.5 text-[13px] font-semibold text-white/60 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white"
         >
           <span [class]="isActive(item) ? 'absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-accent' : 'absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-transparent'"></span>
           <ng-container [ngSwitch]="item.icon">
@@ -41,10 +41,10 @@
   </aside>
 
   <!-- ── CONTENIDO ─────────────────────────────────────── -->
-  <div class="flex min-w-0 flex-1 flex-col lg:pl-64">
+  <div class="flex min-w-0 flex-1 flex-col">
     <!-- Topbar -->
-    <header class="safe-area-inset sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
-      <div class="flex h-16 items-center gap-4 px-5 md:px-8">
+    <header class="sticky top-0 z-30 border-b border-border bg-surface/95 pt-[var(--safe-top)] pr-[var(--safe-right)] pl-[var(--safe-left)] backdrop-blur">
+      <div class="flex h-16 items-center gap-2 px-5 sm:gap-4 md:px-8">
         <button
           type="button"
           #menuButton
@@ -52,7 +52,7 @@
           [attr.aria-expanded]="mobileMenuOpen()"
           aria-controls="admin-mobile-menu"
           [attr.aria-label]="mobileMenuOpen() ? 'Cerrar menú del panel' : 'Abrir menú del panel'"
-          class="flex h-11 w-11 items-center justify-center rounded-sm border border-border text-muted-foreground transition-colors hover:border-accent-deep hover:text-accent-deep md:hidden"
+          class="flex h-11 w-11 shrink-0 min-w-11 items-center justify-center rounded-sm border border-border text-muted-foreground transition-colors hover:border-accent-deep hover:text-accent-deep md:hidden"
         >
           @if (mobileMenuOpen()) {
             <svg lucideX class="h-5 w-5" />
@@ -61,15 +61,15 @@
           }
         </button>
 
-        <nav class="flex items-center gap-2 text-xs" aria-label="Migajas de pan">
-          <span class="font-bold uppercase tracking-[0.18em] text-foreground">Panel</span>
-          <span class="text-muted-foreground">/</span>
-          <span class="font-semibold uppercase tracking-[0.18em] text-muted-foreground">{{ sectionLabel() }}</span>
+        <nav class="hidden min-w-0 items-center gap-2 text-xs sm:flex" aria-label="Migajas de pan">
+          <span class="shrink-0 font-bold uppercase tracking-[0.18em] text-foreground">Panel</span>
+          <span class="shrink-0 text-muted-foreground">/</span>
+          <span class="truncate font-semibold uppercase tracking-[0.18em] text-muted-foreground">{{ sectionLabel() }}</span>
         </nav>
 
-        <div class="ml-auto flex items-center gap-5">
+        <div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-5">
           <p class="hidden text-xs font-semibold text-muted-foreground lg:block">{{ userEmail() }}</p>
-          <button type="button" (click)="logout()" class="flex items-center gap-2 rounded-sm px-2 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-accent-deep">
+          <button type="button" (click)="logout()" class="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-sm px-2 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-accent-deep">
             <svg lucideLogOut class="h-4 w-4" />
             <span class="hidden sm:inline">Cerrar sesión</span>
           </button>
@@ -83,7 +83,7 @@
          dentro mientras está abierto. -->
     <div
       id="admin-mobile-menu"
-      class="safe-area-inset fixed inset-x-0 bottom-0 top-16 z-20 overflow-y-auto overscroll-contain border-t border-border bg-surface md:hidden"
+      class="fixed inset-x-0 bottom-0 top-[calc(4rem+var(--safe-top))] z-20 overflow-y-auto overscroll-contain border-t border-border bg-surface pr-[var(--safe-right)] pb-[var(--safe-bottom)] pl-[var(--safe-left)] md:hidden"
       role="dialog"
       aria-modal="true"
       aria-label="Navegación móvil del panel"

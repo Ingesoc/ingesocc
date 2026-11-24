@@ -1,5 +1,5 @@
-<div class="mx-auto max-w-4xl">
-  <a routerLink="/admin/proyectos" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-accent-deep">
+<div class="mx-auto w-full min-w-0 max-w-4xl">
+  <a routerLink="/admin/proyectos" class="inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-accent-deep">
     <svg lucideChevronLeft class="h-4 w-4" /> Volver a proyectos
   </a>
 
@@ -20,9 +20,9 @@
       }
     </div>
   } @else {
-    <form [formGroup]="form" (ngSubmit)="onSave()" class="mt-10 grid gap-6">
+    <form [formGroup]="form" (ngSubmit)="onSave()" class="mt-10 grid min-w-0 gap-6">
       <!-- Información general -->
-      <section class="panel p-6 md:p-8">
+      <section class="panel min-w-0 p-6 md:p-8">
         <div class="mb-7 flex items-center gap-3 border-b border-border pb-5">
           <span class="flex h-8 w-8 items-center justify-center rounded-sm bg-secondary text-[11px] font-bold text-muted-foreground">1</span>
           <div>
@@ -97,7 +97,7 @@
             }
           </div>
 
-          <label class="flex cursor-pointer items-start gap-3 rounded-sm border border-border bg-background px-4 py-3.5 transition-colors hover:border-accent/60">
+          <label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-sm border border-border bg-background px-4 py-3.5 transition-colors hover:border-accent/60">
             <input type="checkbox" formControlName="featured" class="mt-0.5 h-4 w-4 accent-accent" />
             <span class="text-sm leading-6">
               <span class="font-semibold">Destacado en el Home</span>
@@ -108,7 +108,7 @@
       </section>
 
       <!-- Categorías -->
-      <section class="panel p-6 md:p-8">
+      <section class="panel min-w-0 p-6 md:p-8">
         <div class="mb-6 flex items-center gap-3 border-b border-border pb-5">
           <span class="flex h-8 w-8 items-center justify-center rounded-sm bg-secondary text-[11px] font-bold text-muted-foreground">2</span>
           <div>
@@ -118,7 +118,7 @@
         </div>
         <div class="flex flex-wrap gap-2.5">
           @for (category of categories(); track category.id) {
-            <label class="flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] transition-colors"
+            <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] transition-colors"
               [class]="selectedCategoryIds().includes(category.id)
                 ? 'border-accent bg-accent text-primary'
                 : 'border-border text-muted-foreground hover:border-accent hover:text-accent-deep'">
@@ -133,7 +133,7 @@
       </section>
 
       <!-- Imágenes -->
-      <section class="panel p-6 md:p-8">
+      <section class="panel min-w-0 p-6 md:p-8">
         <div class="mb-6 flex items-center gap-3 border-b border-border pb-5">
           <span class="flex h-8 w-8 items-center justify-center rounded-sm bg-secondary text-[11px] font-bold text-muted-foreground">3</span>
           <div>
@@ -142,7 +142,7 @@
           </div>
         </div>
 
-        <label class="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-dashed border-border bg-background px-5 py-3 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:border-accent hover:text-accent-deep">
+        <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border border-dashed border-border bg-background px-5 py-3 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:border-accent hover:text-accent-deep">
           <svg lucideUpload appIconMotion="nudge-up" aria-hidden="true" class="h-4 w-4" /> Subir imágenes
           <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple class="hidden" [disabled]="busy()" (change)="onFilesSelected($event)" />
         </label>
@@ -158,11 +158,11 @@
                   <img [src]="slot.url" [alt]="slot.alt || 'Vista previa de la imagen ' + (i + 1)" width="400" height="300" decoding="async" loading="lazy" class="aspect-video w-full object-cover" />
                   <div class="absolute inset-x-0 top-0 flex items-center justify-between p-2">
                     <button type="button" (click)="setCover(slot)" title="Marcar como portada" [disabled]="busy()"
-                      [class]="slot.isCover ? 'flex h-8 w-8 items-center justify-center rounded-full bg-accent text-primary' : 'flex h-8 w-8 items-center justify-center rounded-full bg-primary/70 text-white/70 hover:bg-accent hover:text-primary'">
+                      [class]="slot.isCover ? 'flex h-[44px] w-[44px] min-w-[44px] items-center justify-center rounded-full bg-accent text-primary' : 'flex h-[44px] w-[44px] min-w-[44px] items-center justify-center rounded-full bg-primary/70 text-white/70 hover:bg-accent hover:text-primary'">
                       <svg lucideStar class="h-4 w-4" />
                     </button>
                     <button type="button" (click)="removeImage(slot)" title="Quitar" [disabled]="busy()"
-                      class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/70 text-white/70 hover:bg-accent hover:text-primary">
+                      class="flex h-[44px] w-[44px] min-w-[44px] items-center justify-center rounded-full bg-primary/70 text-white/70 hover:bg-accent hover:text-primary">
                       <svg lucideTrash2 appIconMotion="shake" aria-hidden="true" class="h-4 w-4" />
                     </button>
                   </div>
@@ -206,7 +206,7 @@
       </section>
 
       <!-- Caso de estudio -->
-      <section class="panel p-6 md:p-8">
+      <section class="panel min-w-0 p-6 md:p-8">
         <div class="mb-6 flex items-center gap-3 border-b border-border pb-5">
           <span class="flex h-8 w-8 items-center justify-center rounded-sm bg-secondary text-[11px] font-bold text-muted-foreground">4</span>
           <div>
@@ -264,7 +264,7 @@
                     <input [id]="'figure-value-' + i" type="text" formControlName="value" class="field" placeholder="Ej. 2.400 m²" />
                   </div>
                   <button type="button" (click)="removeKeyFigure($index)" title="Quitar cifra" [disabled]="busy()"
-                    class="flex h-10 w-10 items-center justify-center rounded-sm border border-border text-muted-foreground transition-colors hover:border-accent hover:text-accent-deep">
+                    class="flex h-11 w-11 min-w-11 items-center justify-center rounded-sm border border-border text-muted-foreground transition-colors hover:border-accent hover:text-accent-deep">
                     <svg lucideTrash2 appIconMotion="shake" aria-hidden="true" class="h-4 w-4" />
                   </button>
                 </div>

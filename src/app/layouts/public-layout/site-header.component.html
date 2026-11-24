@@ -1,5 +1,5 @@
 <header
-  class="safe-area-inset fixed inset-x-0 top-0 z-40 text-white transition-[background-color,border-color,box-shadow] duration-300"
+  class="fixed inset-x-0 top-0 z-40 pt-[var(--safe-top)] pr-[var(--safe-right)] pl-[var(--safe-left)] text-white transition-[background-color,border-color,box-shadow] duration-300"
   [ngClass]="{
     'border-b border-white/10 bg-primary/90 shadow-lg backdrop-blur-sm': isScrolled()
   }"
@@ -56,10 +56,10 @@
     <nav
       #mobileMenu
       id="mobile-menu"
-      class="safe-area-inset fixed inset-0 z-0 flex flex-col overflow-y-auto overscroll-contain bg-primary lg:hidden"
+      class="fixed inset-0 z-0 flex flex-col overflow-y-auto overscroll-contain bg-primary pr-[var(--safe-right)] pl-[var(--safe-left)] lg:hidden"
       aria-label="Menú móvil"
     >
-      <div class="wrap flex flex-col gap-1 pt-24 pb-8 sm:pt-28">
+      <div class="wrap flex flex-col gap-1 pt-[calc(6rem+var(--safe-top))] pb-8 sm:pt-[calc(7rem+var(--safe-top))]">
         @for (item of navItems; track item.link; let i = $index) {
           <a
             [routerLink]="item.link"
@@ -72,7 +72,7 @@
           </a>
         }
       </div>
-      <div class="wrap mt-auto pb-12 pt-6">
+      <div class="wrap mt-auto pt-6 pb-[calc(3rem+var(--safe-bottom))]">
         <a routerLink="/contacto" (click)="toggleMenu()" class="btn btn-accent w-full">
           {{ ctaLabel() }}
           <svg lucideArrowUpRight class="h-4 w-4" />

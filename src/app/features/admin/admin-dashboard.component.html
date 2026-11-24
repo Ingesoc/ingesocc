@@ -32,7 +32,7 @@
         type="button"
         (click)="refreshAll()"
         [disabled]="refreshing()"
-        class="flex items-center gap-2 rounded-sm border border-border px-3 py-2 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:border-accent hover:text-accent-deep disabled:opacity-50"
+        class="flex min-h-11 items-center gap-2 rounded-sm border border-border px-3 py-2 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:border-accent hover:text-accent-deep disabled:opacity-50"
       >
         @if (refreshing()) {
           <svg lucideLoaderCircle class="h-4 w-4 animate-spin" />
@@ -75,7 +75,7 @@
     <section class="panel p-7">
       <div class="flex items-center justify-between gap-4">
         <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Contenido del sitio</p>
-        <a routerLink="/admin/contenido" class="text-xs font-bold uppercase tracking-[0.16em] text-accent-deep transition-colors hover:text-foreground">
+        <a routerLink="/admin/contenido" class="inline-flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.16em] text-accent-deep transition-colors hover:text-foreground">
           Abrir editor →
         </a>
       </div>
