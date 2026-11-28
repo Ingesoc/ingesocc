@@ -1039,3 +1039,31 @@ body {
     display: none;
   }
 }
+
+@media (width <= 75rem) {
+  [class~="lg:grid-cols-12"][class~="gap-12"] {
+    column-gap: 48px;
+  }
+}
+
+@media (width >= 48rem) and (width <= 75rem) {
+  [class~="md:grid-cols-12"][class~="gap-10"],
+  [class~="md:grid-cols-12"][class~="sm:gap-10"],
+  [class~="md:grid-cols-12"][class~="md:gap-10"] {
+    column-gap: 40px;
+  }
+
+  [class~="md:grid-cols-12"][class~="md:gap-12"] {
+    column-gap: 48px;
+  }
+}
+
+@media (width >= 64rem) and (width <= 75rem) {
+  [class~="md:grid-cols-12"][class~="lg:gap-12"] {
+    column-gap: 48px;
+  }
+
+  [class~="md:grid-cols-12"][class~="lg:gap-14"] {
+    column-gap: 56px;
+  }
+}

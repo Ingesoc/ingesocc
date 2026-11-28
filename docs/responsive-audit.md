@@ -345,3 +345,24 @@ node tools/responsive-audit.mjs --only zoom,data001   # fases sueltas
 
 El reporte JSON y las capturas quedan en `qa-artifacts/`. La auditoría nunca toca bases de
 datos reales: Supabase se intercepta con mocks deterministas (`tools/audit-fixtures.mjs`).
+
+## 7. Reauditoría de flexbox y `flex-wrap` (2026-11-27)
+
+Revisión estática de los 31 templates y `src/styles.css` (39 usos de `flex-wrap` en HTML y
+1 en `.chips-row`) más ejecución completa del runner en 5 fases. Los grupos con ≥3 elementos
+ya usaban `wrap`; los flex restantes son pares icono+texto o grupos con `truncate`, por lo
+que no se añadió `wrap` indiscriminadamente.
+
+Se reforzaron 6 puntos preventivos: email de la topbar admin con `min-w-0 max-w-48 truncate`
+y botón `shrink-0`; barra legal del footer con `md:flex-wrap`; celdas etiqueta/valor de los
+listados admin (proyectos, servicios, testimonios) con `flex-wrap` + `min-w-0 break-words`;
+acciones de `testimonial-form` con `flex-wrap`; enlaces del menú móvil con `flex-wrap` y gaps
+separados; y prefijo del slug en `project-form` alineado con `service-form`
+(`min-w-0 max-w-full` + `shrink-0` + `flex-1`). Además, el hero en `<sm` pasa a `pb-14 pt-14`
+para compensar el `min-h-11` del `scroll-cue` y volver bajo el umbral de `test:visual`.
+
+Verificación: `pnpm lint` limpio, `pnpm build` OK, `pnpm test:ci` 214/214,
+`pnpm test:visual` 72 páginas / 0 FAIL, `pnpm exec playwright test
+e2e/responsive-regressions.spec.ts` 7/7 y auditoría completa `0 FAIL · 0 WARN` en 267
+capturas (`qa-artifacts/after/auditoria-flex-wrap-final`, reporte en
+`qa-artifacts/audit-report.json`). Sin cambios de diseño en ≥1024 px.

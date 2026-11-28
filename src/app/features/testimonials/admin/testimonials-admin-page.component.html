@@ -61,9 +61,9 @@
             <span class="block text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground xl:hidden">Testimonio</span>
             <p class="mt-1.5 max-w-full text-sm leading-6 text-muted-foreground [overflow-wrap:anywhere] xl:mt-0">{{ quotePreview(testimonial) }}</p>
           </div>
-          <div class="flex items-baseline justify-between gap-3 xl:col-span-1 xl:block xl:text-center">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 xl:col-span-1 xl:block xl:text-center">
             <span class="text-[10px] font-bold uppercase tracking-[0.18em] xl:hidden">Estrellas</span>
-            <span class="text-sm">{{ testimonial.rating ?? '—' }}</span>
+            <span class="min-w-0 break-words text-sm">{{ testimonial.rating ?? '—' }}</span>
           </div>
           <div class="min-w-0 xl:col-span-1 xl:text-center">
             <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground xl:hidden">Estado</span>

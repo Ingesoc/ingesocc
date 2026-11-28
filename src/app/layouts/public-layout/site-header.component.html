@@ -64,16 +64,16 @@
           <a
             [routerLink]="item.link"
             (click)="toggleMenu()"
-            class="group flex items-baseline gap-5 border-b border-white/10 py-5"
+            class="group flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-white/10 py-5 sm:gap-x-5"
           >
             <span class="text-xs font-bold tracking-[0.3em] text-accent">0{{ i + 1 }}</span>
-            <span class="text-4xl font-bold tracking-tight text-white transition-colors group-hover:text-accent">{{ item.label }}</span>
+            <span class="min-w-0 break-words text-4xl font-bold tracking-tight text-white transition-colors group-hover:text-accent">{{ item.label }}</span>
             <svg lucideArrowUpRight class="ml-auto h-6 w-6 text-on-dark-muted transition-colors group-hover:text-accent" />
           </a>
         }
       </div>
       <div class="wrap mt-auto pt-6 pb-[calc(3rem+var(--safe-bottom))]">
-        <a routerLink="/contacto" (click)="toggleMenu()" class="btn btn-accent w-full">
+        <a routerLink="/contacto" (click)="toggleMenu()" class="btn btn-accent min-h-12 w-full">
           {{ ctaLabel() }}
           <svg lucideArrowUpRight class="h-4 w-4" />
         </a>
