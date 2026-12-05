@@ -3,7 +3,7 @@
   <div class="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(242,86,35,0.14),transparent_55%)]"></div>
   <div class="wrap relative pb-16 pt-36 md:pb-20 md:pt-44">
     <p class="kicker mb-5 text-accent">Hablemos</p>
-    <h1 class="text-balance text-5xl font-bold leading-[0.98] tracking-[-0.03em] md:text-7xl">
+    <h1 class="text-balance [overflow-wrap:anywhere] text-5xl font-bold leading-[0.98] tracking-[-0.03em] md:text-7xl">
       {{ title() }}
     </h1>
     <p class="mt-6 max-w-xl text-base leading-7 text-white/70">
@@ -14,75 +14,110 @@
 
 <!-- ── CONTENIDO ────────────────────────────────────────── -->
 <section class="bg-background py-20 md:py-28">
-  <div class="wrap grid gap-16 md:grid-cols-12">
+  <div class="wrap grid grid-cols-1 gap-y-16 md:grid-cols-12 md:gap-x-[min(4rem,6vw)]">
     <!-- Información -->
-    <div class="md:col-span-5">
+    <div class="min-w-0 md:col-span-5">
       <p class="kicker text-accent-deep mb-5">Información de contacto</p>
       <h2 class="text-balance text-3xl font-bold leading-tight tracking-[-0.02em] md:text-4xl">Cuéntenos sobre su proyecto.</h2>
       <p class="mt-5 max-w-md text-base leading-7 text-muted-foreground">
         Un ingeniero revisará su solicitud y le responderá a la brevedad con una propuesta clara y sin compromiso.
       </p>
 
+      <!-- Acciones directas (WhatsApp / llamada) -->
+      <div class="mt-8 grid gap-3 sm:grid-cols-2">
+        @if (whatsappUrl()) {
+          <a
+            [href]="whatsappUrl()"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-accent w-full"
+          >
+            <svg lucideMessageCircle aria-hidden="true" class="h-4 w-4" /> WhatsApp
+          </a>
+        }
+        @if (phoneHref(); as href) {
+          <a [href]="href" class="btn btn-solid w-full">
+            <svg lucidePhone aria-hidden="true" class="h-4 w-4" /> Llamar
+          </a>
+        }
+      </div>
+
       <div class="mt-12 grid gap-0">
         <div class="flex items-start gap-5 border-t border-border py-7">
           <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border text-accent-deep">
-            <svg lucideMail class="h-4 w-4" />
+            <svg lucideMail appIconMotion="pop" aria-hidden="true" class="h-4 w-4" />
           </span>
-          <div>
+          <div class="min-w-0">
             <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Escríbanos</p>
-            <a [href]="'mailto:' + email()" class="mt-1.5 block text-base font-medium transition-colors hover:text-accent-deep">{{ email() }}</a>
+            @if (emailHref(); as href) {
+              <a [href]="href" class="mt-1.5 block [overflow-wrap:anywhere] text-base font-medium transition-colors hover:text-accent-deep">{{ email() }}</a>
+            } @else {
+              <p class="mt-1.5 [overflow-wrap:anywhere] text-base font-medium">{{ email() }}</p>
+            }
           </div>
         </div>
         <div class="flex items-start gap-5 border-t border-border py-7">
           <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border text-accent-deep">
-            <svg lucidePhone class="h-4 w-4" />
+            <svg lucidePhone appIconMotion="pop" aria-hidden="true" class="h-4 w-4" />
           </span>
-          <div>
+          <div class="min-w-0">
             <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Llámenos</p>
             @if (phoneHref(); as href) {
-              <a [href]="href" class="mt-1.5 block text-base font-medium transition-colors hover:text-accent-deep">{{ phone() }}</a>
+              <a [href]="href" class="mt-1.5 block [overflow-wrap:anywhere] text-base font-medium transition-colors hover:text-accent-deep">{{ phone() }}</a>
             } @else {
-              <p class="mt-1.5 text-base font-medium">{{ phone() }}</p>
+              <p class="mt-1.5 [overflow-wrap:anywhere] text-base font-medium">{{ phone() }}</p>
             }
           </div>
         </div>
         @if (whatsappUrl()) {
-          <div class="flex items-start gap-5 border-t border-border py-7">
+          <div class="group flex items-start gap-5 border-t border-border py-7">
             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border text-accent-deep">
-              <svg lucideMessageCircle class="h-4 w-4" />
+              <svg lucideMessageCircle appIconMotion="pop" aria-hidden="true" class="h-4 w-4" />
             </span>
-            <div>
+            <div class="min-w-0">
               <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">WhatsApp</p>
               <a
                 [href]="whatsappUrl()"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="mt-1.5 inline-flex items-center gap-1.5 text-base font-medium transition-colors hover:text-accent-deep"
+                class="mt-1.5 inline-flex items-center gap-1.5 [overflow-wrap:anywhere] text-base font-medium transition-colors hover:text-accent-deep"
               >
                 Escríbanos por WhatsApp
-                <svg lucideExternalLink class="h-3.5 w-3.5 opacity-60" />
+                <svg lucideExternalLink aria-hidden="true" class="h-3.5 w-3.5 opacity-60" />
               </a>
             </div>
           </div>
         }
-        <div class="flex items-start gap-5 border-t border-b border-border py-7">
+        <div class="group flex items-start gap-5 border-t border-b border-border py-7">
           <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border text-accent-deep">
-            <svg lucideMapPin class="h-4 w-4" />
+            <svg lucideMapPin appIconMotion="pop" aria-hidden="true" class="h-4 w-4" />
           </span>
-          <div>
+          <div class="min-w-0">
             <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Encuéntrenos</p>
-            <p class="mt-1.5 text-base font-medium">{{ address() }}</p>
+            <p class="mt-1.5 [overflow-wrap:anywhere] text-base font-medium">{{ address() }}</p>
           </div>
         </div>
       </div>
+
+      @if (mapEmbedUrl()) {
+        <div class="mt-8 aspect-[16/10] w-full overflow-hidden border border-border bg-secondary">
+          <iframe
+            [src]="mapEmbedUrl()"
+            title="Mapa de la ubicación de Ingesocc"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            class="h-full w-full border-0"
+          ></iframe>
+        </div>
+      }
     </div>
 
     <!-- Formulario -->
-    <div class="md:col-span-6 md:col-start-7">
+    <div class="min-w-0 md:col-span-6 md:col-start-7">
       @if (submitted()) {
-        <div class="panel p-10 md:p-12">
+        <div class="panel p-10 md:p-12" role="status" aria-live="polite">
           <span class="flex h-12 w-12 items-center justify-center rounded-full bg-success-soft text-success">
-            <svg lucideMail class="h-5 w-5" />
+            <svg lucideCheck appIconMotion="pop" aria-hidden="true" class="h-5 w-5" />
           </span>
           <p class="mt-6 text-2xl font-bold tracking-tight">¡Gracias por escribirnos!</p>
           <p class="mt-3 text-base leading-7 text-muted-foreground">
@@ -95,60 +130,109 @@
           <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Formulario de contacto</p>
           <p class="mt-2 text-lg font-bold tracking-tight">Envíenos su mensaje</p>
 
+          <p class="sr-only" role="status" aria-live="polite">{{ liveStatus() }}</p>
+
           @if (submitError()) {
-            <p class="mt-6 rounded-sm border border-accent/40 bg-accent-soft px-4 py-3 text-xs leading-5 text-accent-deep">{{ submitError() }}</p>
+            <p role="alert" class="alert alert-error mt-6">{{ submitError() }}</p>
           }
 
-          <form [formGroup]="form" (ngSubmit)="onSubmit()" class="mt-8 grid gap-6" novalidate>
-            <div class="grid gap-6 sm:grid-cols-2">
+          <form [formGroup]="form" (ngSubmit)="onSubmit()" class="mt-8 grid gap-6" novalidate [attr.aria-busy]="submitting()">
+            <!-- Honeypot anti-spam: oculto para humanos (no required); los bots lo rellenan y la DB lo marca como spam. -->
+            <div class="sr-only" aria-hidden="true">
+              <label for="website">Déjenos este campo vacío</label>
+              <input id="website" type="text" formControlName="website" tabindex="-1" autocomplete="off" />
+            </div>
+            <div class="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-6">
               <div>
                 <label for="name" class="field-label">Nombre *</label>
-                <input id="name" type="text" formControlName="name" autocomplete="name" class="field" />
+                <input id="name" type="text" formControlName="name" autocomplete="name" class="field"
+                  [attr.aria-required]="requiredFields.has('name') ? 'true' : null"
+                  [attr.aria-invalid]="fieldError('name') ? 'true' : null"
+                  [attr.aria-describedby]="fieldError('name') ? 'name-error' : null" />
                 @if (fieldError('name')) {
-                  <p class="mt-1.5 text-xs font-medium text-accent-deep">{{ fieldError('name') }}</p>
+                  <p id="name-error" class="field-error">{{ fieldError('name') }}</p>
                 }
               </div>
               <div>
                 <label for="email" class="field-label">Email *</label>
-                <input id="email" type="email" formControlName="email" autocomplete="email" class="field" />
+                <input id="email" type="email" formControlName="email" autocomplete="email" class="field"
+                  [attr.aria-required]="requiredFields.has('email') ? 'true' : null"
+                  [attr.aria-invalid]="fieldError('email') ? 'true' : null"
+                  [attr.aria-describedby]="fieldError('email') ? 'email-error' : null" />
                 @if (fieldError('email')) {
-                  <p class="mt-1.5 text-xs font-medium text-accent-deep">{{ fieldError('email') }}</p>
+                  <p id="email-error" class="field-error">{{ fieldError('email') }}</p>
                 }
               </div>
             </div>
-            <div class="grid gap-6 sm:grid-cols-2">
+            <div class="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-6">
               <div>
                 <label for="phone" class="field-label">Teléfono</label>
-                <input id="phone" type="tel" formControlName="phone" autocomplete="tel" class="field" />
+                <input id="phone" type="tel" formControlName="phone" autocomplete="tel" class="field"
+                  [attr.aria-invalid]="fieldError('phone') ? 'true' : null"
+                  [attr.aria-describedby]="fieldError('phone') ? 'phone-error' : null" />
                 @if (fieldError('phone')) {
-                  <p class="mt-1.5 text-xs font-medium text-accent-deep">{{ fieldError('phone') }}</p>
+                  <p id="phone-error" class="field-error">{{ fieldError('phone') }}</p>
                 }
               </div>
               <div>
                 <label for="subject" class="field-label">Asunto</label>
-                <input id="subject" type="text" formControlName="subject" class="field" />
+                <input id="subject" type="text" formControlName="subject" class="field"
+                  [attr.aria-invalid]="fieldError('subject') ? 'true' : null"
+                  [attr.aria-describedby]="fieldError('subject') ? 'subject-error' : null" />
                 @if (fieldError('subject')) {
-                  <p class="mt-1.5 text-xs font-medium text-accent-deep">{{ fieldError('subject') }}</p>
+                  <p id="subject-error" class="field-error">{{ fieldError('subject') }}</p>
                 }
+              </div>
+            </div>
+            <div class="grid grid-cols-[repeat(auto-fit,minmax(min(150px,100%),1fr))] gap-6">
+              <div>
+                <label for="projectType" class="field-label">Tipo de proyecto</label>
+                <select id="projectType" formControlName="projectType" class="field">
+                  <option value="">Seleccione…</option>
+                  @for (option of projectTypeOptions; track option) {
+                    <option [value]="option">{{ option }}</option>
+                  }
+                </select>
+              </div>
+              <div>
+                <label for="budgetRange" class="field-label">Presupuesto</label>
+                <select id="budgetRange" formControlName="budgetRange" class="field">
+                  <option value="">Seleccione…</option>
+                  @for (option of budgetRangeOptions; track option) {
+                    <option [value]="option">{{ option }}</option>
+                  }
+                </select>
+              </div>
+              <div>
+                <label for="timeline" class="field-label">Plazo estimado</label>
+                <select id="timeline" formControlName="timeline" class="field">
+                  <option value="">Seleccione…</option>
+                  @for (option of timelineOptions; track option) {
+                    <option [value]="option">{{ option }}</option>
+                  }
+                </select>
               </div>
             </div>
             <div>
               <label for="message" class="field-label">Mensaje *</label>
-              <textarea id="message" rows="5" formControlName="message" class="field"></textarea>
+              <textarea id="message" rows="5" formControlName="message" class="field"
+                [attr.aria-required]="requiredFields.has('message') ? 'true' : null"
+                [attr.aria-invalid]="fieldError('message') ? 'true' : null"
+                [attr.aria-describedby]="fieldError('message') ? 'message-error' : null"></textarea>
               @if (fieldError('message')) {
-                <p class="mt-1.5 text-xs font-medium text-accent-deep">{{ fieldError('message') }}</p>
+                <p id="message-error" class="field-error">{{ fieldError('message') }}</p>
               }
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
               <p class="text-xs leading-5 text-muted-foreground">{{ privacyNote() }}</p>
-              <button type="submit" [disabled]="submitting()" class="btn btn-solid shrink-0">
+              <button type="submit" [disabled]="submitting()" [attr.aria-busy]="submitting()" class="btn btn-solid">
                 @if (submitting()) {
                   Enviando…
                 } @else {
                   Enviar mensaje
                 }
-                <svg lucideMail class="h-4 w-4" />
+                <svg lucideSend appIconMotion="nudge-x" aria-hidden="true" class="h-4 w-4" />
               </button>
             </div>
           </form>

@@ -2,7 +2,7 @@
   <!-- ── HERO: portada a sangre ─────────────────────────── -->
   <section class="relative flex min-h-[560px] items-end overflow-hidden bg-primary px-0 text-white md:min-h-[72vh]">
     @if (coverUrl()) {
-      <img [src]="coverUrl()" [alt]="coverImage() ? imageAlt(coverImage()!) : project.title" width="1600" height="1000" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover" />
+      <img [src]="coverUrl()" [alt]="coverImage() ? imageAlt(coverImage()!) : project.title" width="1600" height="1000" fetchpriority="high" decoding="async" [style.view-transition-name]="transitionName()" class="absolute inset-0 h-full w-full object-cover" />
     }
     <div class="absolute inset-0 bg-gradient-to-t from-primary via-primary/70 to-primary/40"></div>
 
@@ -17,7 +17,7 @@
         }
       </div>
 
-      <h1 class="mt-6 max-w-4xl text-balance text-4xl font-bold leading-[1.0] tracking-[-0.03em] sm:text-6xl md:text-7xl">{{ project.title }}</h1>
+      <h1 class="mt-6 max-w-4xl text-balance [overflow-wrap:anywhere] text-4xl font-bold leading-[1.0] tracking-[-0.03em] sm:text-6xl md:text-7xl">{{ project.title }}</h1>
     </div>
   </section>
 
@@ -50,11 +50,23 @@
             @if (project.priceMinWages !== null) {
               <div class="border-t border-border pt-5">
                 <dt class="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Valor de la obra:</dt>
-                <dd class="mt-1.5 text-2xl font-bold tracking-tight text-accent-deep">{{ project.priceMinWages }} <span class="text-sm font-semibold text-foreground">salarios mínimos</span></dd>
+                <dd class="mt-1.5 text-2xl font-bold tabular-nums tracking-tight text-accent-deep"><span [appCounter]="project.priceMinWages || 0">{{ project.priceMinWages }}</span> <span class="text-sm font-semibold text-foreground">salarios mínimos</span></dd>
+              </div>
+            }
+            @if (project.client?.trim(); as client) {
+              <div class="border-t border-border pt-5">
+                <dt class="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Cliente</dt>
+                <dd class="mt-1.5 text-sm font-medium leading-6">{{ client }}</dd>
+              </div>
+            }
+            @if (project.timeline?.trim(); as timeline) {
+              <div class="border-t border-border pt-5">
+                <dt class="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Plazo</dt>
+                <dd class="mt-1.5 text-sm font-medium leading-6">{{ timeline }}</dd>
               </div>
             }
           </dl>
-          @if (project.externalUrl; as externalUrl) {
+          @if (externalUrl(); as externalUrl) {
             <a
               [href]="externalUrl"
               target="_blank"
@@ -72,6 +84,78 @@
       </aside>
     </div>
   </section>
+
+  <!-- ── CASO DE ESTUDIO ────────────────────────────────── -->
+  @if (hasCaseStudy()) {
+    <section class="border-t border-border bg-surface py-20 md:py-28">
+      <div class="wrap">
+        <p class="kicker text-accent-deep mb-6">Caso de estudio</p>
+        <div class="grid grid-cols-1 gap-12 lg:grid-cols-12">
+          <div class="min-w-0 space-y-10 lg:col-span-7">
+            @if (project.scope?.trim(); as scope) {
+              <div>
+                <h2 class="text-xl font-bold tracking-[-0.02em] md:text-2xl">Alcance</h2>
+                <p class="mt-3 max-w-2xl text-base leading-8 text-muted-foreground md:text-lg">{{ scope }}</p>
+              </div>
+            }
+            @if (project.progress?.trim(); as progress) {
+              <div>
+                <h2 class="text-xl font-bold tracking-[-0.02em] md:text-2xl">Avance actual</h2>
+                <p class="mt-3 max-w-2xl text-base leading-8 text-muted-foreground md:text-lg">{{ progress }}</p>
+              </div>
+            }
+            @if (project.results?.trim(); as results) {
+              <div>
+                <h2 class="text-xl font-bold tracking-[-0.02em] md:text-2xl">Resultados</h2>
+                <p class="mt-3 max-w-2xl text-base leading-8 text-muted-foreground md:text-lg">{{ results }}</p>
+              </div>
+            }
+          </div>
+          @if (keyFigures().length > 0) {
+            <aside class="min-w-0 lg:col-span-4 lg:col-start-9">
+              <div class="panel p-8">
+                <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Cifras del proyecto</p>
+                <dl class="mt-6 grid gap-6">
+                  @for (figure of keyFigures(); track $index) {
+                    <div class="border-t border-border pt-5">
+                      <dt class="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{{ figure.label }}</dt>
+                      <dd class="mt-1.5 break-words text-2xl font-bold tracking-tight text-accent-deep">{{ figure.value }}</dd>
+                    </div>
+                  }
+                </dl>
+              </div>
+            </aside>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- ── UBICACIÓN ──────────────────────────────────────── -->
+  @if (mapEmbedUrl()) {
+    <section class="border-t border-border bg-background py-20 md:py-28">
+      <div class="wrap grid gap-10 md:grid-cols-12 md:items-center">
+        <div class="md:col-span-4">
+          <p class="kicker text-accent-deep mb-5">Ubicación de la obra</p>
+          <h2 class="text-3xl font-bold tracking-[-0.02em] md:text-4xl">{{ location() }}</h2>
+          <p class="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
+            <svg lucideMapPin class="h-4 w-4 text-accent-deep" aria-hidden="true" /> Localización aproximada
+          </p>
+        </div>
+        <div class="md:col-span-8">
+          <div class="aspect-[16/10] w-full overflow-hidden border border-border bg-secondary">
+            <iframe
+              [src]="mapEmbedUrl()"
+              title="Mapa de la ubicación de {{ project.title }}"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              class="h-full w-full border-0"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
 
   <!-- ── GALERÍA ────────────────────────────────────────── -->
   @if (galleryImages().length > 0) {
@@ -98,11 +182,55 @@
     </section>
   }
 
+  <!-- ── PROYECTO ANTERIOR / SIGUIENTE ──────────────────── -->
+  @if (previousProject() || nextProject()) {
+    <section class="border-t border-border bg-background">
+      <div class="wrap grid grid-cols-2 divide-x divide-border">
+        @if (previousProject(); as prev) {
+          <a [routerLink]="['/proyectos', prev.slug]" class="group flex min-w-0 items-center gap-4 py-8 md:gap-5">
+            <svg lucideChevronLeft appIconMotion="nudge-x" iconTrigger="parent" class="h-5 w-5 shrink-0 text-muted-foreground transition-colors group-hover:text-accent-deep" />
+            <span class="min-w-0">
+              <span class="block text-[10px] font-bold uppercase tracking-[0.24em] text-muted-foreground">Anterior</span>
+              <span class="mt-1 block truncate text-sm font-semibold">{{ prev.title }}</span>
+            </span>
+          </a>
+        } @else {
+          <span aria-hidden="true"></span>
+        }
+        @if (nextProject(); as next) {
+          <a [routerLink]="['/proyectos', next.slug]" class="group flex min-w-0 items-center justify-end gap-4 py-8 text-right md:gap-5">
+            <span class="min-w-0">
+              <span class="block text-[10px] font-bold uppercase tracking-[0.24em] text-muted-foreground">Siguiente</span>
+              <span class="mt-1 block truncate text-sm font-semibold">{{ next.title }}</span>
+            </span>
+            <svg lucideChevronRight appIconMotion="nudge-x" iconTrigger="parent" class="h-5 w-5 shrink-0 text-muted-foreground transition-colors group-hover:text-accent-deep" />
+          </a>
+        } @else {
+          <span aria-hidden="true"></span>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- ── PROYECTOS RELACIONADOS ─────────────────────────── -->
+  @if (relatedProjects().length > 0) {
+    <section class="border-t border-border bg-surface py-20 md:py-28">
+      <div class="wrap">
+        <p class="kicker text-accent-deep mb-10">Proyectos relacionados</p>
+        <div class="grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-3">
+          @for (related of relatedProjects(); track related.slug; let i = $index) {
+            <app-project-card appReveal [revealIndex]="i" [project]="related" variant="panel" />
+          }
+        </div>
+      </div>
+    </section>
+  }
+
   <!-- ── CTA final ──────────────────────────────────────── -->
   <section class="bg-primary text-white">
     <div class="wrap flex flex-col items-start justify-between gap-8 py-16 md:flex-row md:items-center md:py-20">
       <div>
-        @if (project.externalUrl; as externalUrl) {
+        @if (externalUrl(); as externalUrl) {
           <p class="kicker mb-4 text-accent">Visite el proyecto</p>
           <h2 class="max-w-xl text-balance text-3xl font-bold leading-tight tracking-[-0.02em] md:text-5xl">Todo el detalle está en su sitio oficial.</h2>
         } @else {
@@ -110,7 +238,7 @@
           <h2 class="max-w-xl text-balance text-3xl font-bold leading-tight tracking-[-0.02em] md:text-5xl">Hablemos de su próxima obra.</h2>
         }
       </div>
-      @if (project.externalUrl; as externalUrl) {
+      @if (externalUrl(); as externalUrl) {
         <a [href]="externalUrl" target="_blank" rel="noopener noreferrer" class="btn btn-accent shrink-0">
           Conocer {{ project.title }} <svg lucideExternalLink class="h-4 w-4" />
         </a>
@@ -120,59 +248,13 @@
     </div>
   </section>
 
-  <!-- ── LIGHTBOX ───────────────────────────────────────── -->
-  @if (lightboxIndex() !== null && lightboxImageUrl()) {
-    <div
-      class="fixed inset-0 z-[80] flex items-center justify-center bg-primary/95 p-4 backdrop-blur-sm md:p-10"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Galería ampliada"
-      tabindex="-1"
-      (click)="closeLightbox()"
-      (keydown.escape)="closeLightbox()"
-    >
-      <button type="button" (click)="closeLightbox()" aria-label="Cerrar galería"
-        class="absolute right-5 top-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-accent hover:text-primary md:right-8 md:top-8">
-        <svg lucideX class="h-5 w-5" />
-      </button>
-
-      @if (galleryImages().length > 1) {
-        <button type="button" (click)="stepLightbox(-1); $event.stopPropagation()" aria-label="Imagen anterior"
-          class="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-accent hover:text-primary md:left-8">
-          <svg lucideChevronLeft class="h-5 w-5" />
-        </button>
-        <button type="button" (click)="stepLightbox(1); $event.stopPropagation()" aria-label="Imagen siguiente"
-          class="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-accent hover:text-primary md:right-8">
-          <svg lucideChevronRight class="h-5 w-5" />
-        </button>
-      }
-
-      <figure
-        class="max-h-full max-w-6xl"
-        tabindex="-1"
-        (click)="$event.stopPropagation()"
-        (keydown)="$event.stopPropagation()"
-      >
-        <img [src]="lightboxImageUrl()" [alt]="lightboxImage() ? imageAlt(lightboxImage()!) : project.title" width="1200" height="900" decoding="async" class="max-h-[78vh] w-auto object-contain" />
-        @if (lightboxImage(); as image) {
-          <figcaption class="mt-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-            <div class="min-w-0">
-              @if (image.category?.trim(); as category) {
-                <p class="text-[10px] font-bold uppercase tracking-[0.22em] text-accent">{{ category }}</p>
-              }
-              @if (image.title?.trim(); as title) {
-                <p class="mt-1 text-base font-semibold text-white">{{ title }}</p>
-              }
-              @if (image.description?.trim(); as caption) {
-                <p class="mt-1 max-w-2xl text-sm leading-6 text-white/70">{{ caption }}</p>
-              }
-            </div>
-            <span class="shrink-0 text-[11px] font-bold uppercase tracking-[0.24em] text-white/40">{{ project.title }} · {{ lightboxPosition() }}</span>
-          </figcaption>
-        }
-      </figure>
-    </div>
-  }
+  <!-- ── LIGHTBOX (componente compartido, Fase 05/07) ───── -->
+  <app-lightbox
+    [images]="lightboxImages()"
+    [openIndex]="lightboxIndex()"
+    (lightboxClose)="closeLightbox()"
+    (indexChange)="lightboxIndex.set($event)"
+  />
 } @else {
   <!-- Proyecto no encontrado: estado propio, coherente con el sistema. -->
   <section class="relative flex min-h-[70vh] items-center overflow-hidden bg-primary text-white">

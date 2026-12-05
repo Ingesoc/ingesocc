@@ -28,61 +28,171 @@
 }
 
 @theme inline {
+  /* Semánticos de color → generan utilidades (bg-*, text-*, border-*, …). */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-inverse: var(--surface-inverse);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-on-dark-muted: var(--on-dark-muted);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-deep: var(--accent-deep);
   --color-accent-soft: var(--accent-soft);
   --color-border: var(--border);
+  --color-ink: var(--ink);
+
+  /* Estado (contraste AA sobre su superficie). */
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  /* Escala de neutros cálidos 50→950. */
+  --color-neutral-50: var(--neutral-50);
+  --color-neutral-100: var(--neutral-100);
+  --color-neutral-200: var(--neutral-200);
+  --color-neutral-300: var(--neutral-300);
+  --color-neutral-400: var(--neutral-400);
+  --color-neutral-500: var(--neutral-500);
+  --color-neutral-600: var(--neutral-600);
+  --color-neutral-700: var(--neutral-700);
+  --color-neutral-800: var(--neutral-800);
+  --color-neutral-900: var(--neutral-900);
+  --color-neutral-950: var(--neutral-950);
+
   --font-sans: 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Escala tipográfica fluida (display). Se adopta por componente en las
+     fases de páginas; aquí queda centralizada y documentada. */
+  --text-display-1: clamp(2.75rem, 1.6rem + 5.2vw, 6rem);
+  --text-display-2: clamp(2.25rem, 1.5rem + 3.4vw, 4.25rem);
+  --text-display-3: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --text-display-4: clamp(1.375rem, 1.2rem + 0.9vw, 1.875rem);
+  --leading-display: 1.02;
+  --leading-heading: 1.14;
+  --leading-body: 1.6;
+  --tracking-display: -0.02em;
+
+  /* Elevación (3 niveles) → utilidades shadow-elevation-1/2/3. */
+  --shadow-elevation-1: var(--elevation-1);
+  --shadow-elevation-2: var(--elevation-2);
+  --shadow-elevation-3: var(--elevation-3);
+}
+
+/* Los tokens de movimiento viven en `:root` (no en `@theme inline`) porque
+   se consumen con `var()` en CSS: `@theme inline` los aplicaría inline y no
+   los emitiría como variables. */
+:root {
+  --motion-fast: 150ms;
+  --motion-base: 300ms;
+  --motion-slow: 600ms;
+  --motion-hero: 900ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring-soft: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-stagger: 70ms;
+  --motion-distance: 20px;
+  --motion-scale-hover: 1.04;
+
+  /* Aliases heredados (compatibilidad con CSS previo). */
+  --duration-fast: var(--motion-fast);
+  --duration-normal: var(--motion-base);
+  --duration-slow: var(--motion-slow);
+  --ease-out-quad: var(--ease-out);
+  --ease-out-cubic: var(--ease-out);
 }
 
 /* ─────────────────────────────────────────────────────────────
-   TOKENS DE MARCA
-   Identidad Ingesocc (sin cambios): #171717 / #f25623 / blanco.
-   El resto es una escala neutral cálida alrededor de esos tres:
-   el 80% de la interfaz usa neutros y fotografía; el naranja es
-   solo accent (CTA, estados, detalles), nunca fondo dominante.
+   TOKENS DE DISEÑO (semánticos)
+   Identidad Ingesocc intacta: #171717 / #f25623 / blanco.
+   El 80 % de la interfaz usa neutros cálidos y fotografía; el
+   naranja es solo acento (CTA, estados, detalles), nunca fondo.
+   Sobre fondos claros el texto naranja usa --accent-deep (AA);
+   --accent (#f25623) sobre blanco = 3.43:1, solo válido como
+   superficie/acento grande, nunca texto pequeño.
    ───────────────────────────────────────────────────────────── */
 :root {
   color-scheme: light;
 
-  /* Neutros cálidos "papel/obra": la foto y el negro mandan. */
-  --background: #f3f1ec;
-  --foreground: #171717;
-  --surface: #ffffff;
-  --primary: #171717;
-  --primary-foreground: #f6f5f1;
-
-  /* Bandas alternas y superficies de apoyo (con texto oscuro). */
-  --secondary: #e7e4dc;
-  --secondary-foreground: #171717;
-  --muted: #dedbd2;
-  --muted-foreground: #57544d;
-
-  /* Naranja de marca. Sobre fondos claros el texto pequeño usa
-     --accent-deep (AA 4.5:1); sobre fondos oscuros se usa --accent. */
+  /* ── Marca / núcleo ── */
+  --ink: #171717;
   --accent: #f25623;
   --accent-foreground: #171717;
   --accent-deep: #a53a0c;
   --accent-soft: #f9e5dc;
 
+  /* ── Superficies ── */
+  --background: #f3f1ec;         /* lienzo cálido "papel" */
+  --surface: #ffffff;            /* tarjetas/paneles */
+  --surface-raised: #ffffff;     /* flotantes (popover, menú, modal) */
+  --surface-inverse: #171717;    /* bandas invertidas */
+  --primary: #171717;
+  --primary-foreground: #f6f5f1;
+  --secondary: #e7e4dc;          /* bandas alternas */
+  --secondary-foreground: #171717;
+  --muted: #dedbd2;
+
+  /* ── Texto ── */
+  --foreground: #171717;
+  --muted-foreground: #57544d;   /* AA 7.55:1 sobre blanco */
+  --on-dark-muted: #b9b4a8;      /* AA 8.67:1 sobre ink */
+
+  /* ── Bordes ── */
   --border: #d9d5ca;
+
+  /* ── Estado ── (AA sobre su `*-soft` y sobre blanco) */
   --success: #116b32;
   --success-soft: #e7f1e9;
+  --warning: #8a4b00;
+  --warning-soft: #fdf0dc;
+  --error: #b3261e;
+  --error-soft: #fbe3e1;
+  --info: #1f4e79;
+  --info-soft: #e4eef6;
 
-  --radius: 0.125rem;
+  /* ── Neutros cálidos 50→950 ── */
+  --neutral-50: #faf9f6;
+  --neutral-100: #f3f1ec;
+  --neutral-200: #e7e4dc;
+  --neutral-300: #d9d5ca;
+  --neutral-400: #c2bdb0;
+  --neutral-500: #a8a294;
+  --neutral-600: #86837d;
+  --neutral-700: #6b675f;
+  --neutral-800: #57544d;
+  --neutral-900: #3a3833;
+  --neutral-950: #171717;
+
+  /* ── Layout ── */
+  --content-max: 88rem;
+  --gutter: 1.25rem;
+  --measure: 68ch;               /* ancho de lectura cómodo (~65–75 ch) */
+
+  /* ── Radios y elevación ── */
+  --radius: 0.125rem;            /* 2px */
+  --elevation-1: 0 1px 2px 0 rgb(0 0 0 / 0.06);
+  --elevation-2: 0 4px 10px -2px rgb(0 0 0 / 0.1);
+  --elevation-3: 0 12px 24px -6px rgb(0 0 0 / 0.14);
+}
+
+/* Gutters responsive (mismos breakpoints que antes: 640px / 1024px). */
+@media (min-width: 40rem) {
+  :root { --gutter: 2rem; }
+}
+@media (min-width: 64rem) {
+  :root { --gutter: 3rem; }
 }
 
 * {
@@ -93,6 +203,22 @@ html {
   scroll-behavior: smooth;
   background: var(--background);
   -webkit-text-size-adjust: 100%;
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 body {
@@ -114,11 +240,27 @@ body {
     text-decoration: inherit;
   }
 
+  /* Tolerancia a zoom de texto (WCAG 1.4.4/1.4.10): palabras o tokens largos
+     (p. ej. emails, slugs, cifras) se parten SOLO cuando no caben en su línea,
+     evitando desbordes horizontales al 150 % de tamaño de texto. */
+  body {
+    overflow-wrap: anywhere;
+  }
+
+  /* Titulares sin líneas huérfanas y párrafos con cortes equilibrados
+     (mejora lectura; no fuerza saltos de línea). */
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
   /* Enfoque visible en toda la interfaz (WCAG 2.4.7). */
   :focus-visible {
     outline: 2px solid var(--accent-deep);
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: var(--radius);
   }
 }
 
@@ -133,18 +275,12 @@ body {
    badges y contenedores — idéntico en público y en el panel.
    ───────────────────────────────────────────────────────────── */
 @layer components {
-  /* Contenedor editorial: ancho máximo + gutter central por breakpoint. */
+  /* Contenedor editorial: ancho máximo + gutter central (tokens). */
   .wrap {
     width: 100%;
-    max-width: 88rem; /* 1408px */
+    max-width: var(--content-max); /* 1408px */
     margin-inline: auto;
-    padding-inline: 1.25rem;
-  }
-  @media (min-width: 640px) {
-    .wrap { padding-inline: 2rem; }
-  }
-  @media (min-width: 1024px) {
-    .wrap { padding-inline: 3rem; }
+    padding-inline: var(--gutter);
   }
 
   /* Kicker: micro-etiqueta de sección en mayúsculas espaciadas. */
@@ -166,16 +302,17 @@ body {
     gap: 0.5rem;
     min-height: 2.75rem;
     padding: 0 1.375rem;
-    border-radius: 2px;
+    border-radius: var(--radius);
     border: 1px solid transparent;
     font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.16em;
     line-height: 1;
     text-transform: uppercase;
-    white-space: nowrap;
+    white-space: normal;
+    text-align: center;
     cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
   }
   .btn:disabled {
     cursor: not-allowed;
@@ -236,16 +373,17 @@ body {
   /* Campos de formulario: altura, borde y foco idénticos en todo el sitio. */
   .field {
     width: 100%;
+    min-width: 0;
     min-height: 2.875rem;
     border: 1px solid var(--border);
-    border-radius: 2px;
+    border-radius: var(--radius);
     background: var(--surface);
     padding: 0.625rem 0.875rem;
     font-size: 0.9375rem;
     line-height: 1.5;
     color: var(--foreground);
     outline: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
     appearance: none;
   }
   textarea.field {
@@ -326,9 +464,543 @@ body {
     overflow: hidden;
   }
   .media-zoom img {
-    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform var(--motion-slow) var(--ease-out);
   }
   .media-zoom:hover img {
-    transform: scale(1.035);
+    transform: scale(var(--motion-scale-hover));
+  }
+}
+
+@layer components {
+  /* Motion utilities (Fase 04): reveals e icon motions mínimos. */
+  .reveal-pending {
+    opacity: 0;
+    transform: translateY(var(--motion-distance));
+    transition: opacity var(--motion-slow) var(--ease-out), transform var(--motion-slow) var(--ease-out);
+    will-change: opacity, transform;
+  }
+
+  .reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Icon motions: anima solo cuando se añada clase .is-animating.
+     `will-change` NO se aplica de forma persistente a todos los iconos: eso
+     crearía una capa de composición por icono y consumiría memoria. Solo se
+     declara mientras la animación está en curso (la clase se retira en
+     animationend). */
+  [data-icon-motion].is-animating {
+    will-change: transform;
+  }
+
+  [data-icon-motion="nudge-x"].is-animating {
+    animation: icon-nudge-x var(--motion-fast) var(--ease-out) both;
+  }
+
+  [data-icon-motion="nudge-up"].is-animating {
+    animation: icon-nudge-up var(--motion-fast) var(--ease-out) both;
+  }
+
+  [data-icon-motion="pop"].is-animating {
+    animation: icon-pop var(--motion-fast) var(--ease-out) both;
+  }
+
+  [data-icon-motion="rotate"].is-animating {
+    animation: icon-rotate var(--motion-fast) var(--ease-out) both;
+  }
+
+  [data-icon-motion="shake"].is-animating {
+    animation: icon-shake var(--motion-fast) var(--ease-out) both;
+  }
+
+  [data-icon-motion="pulse"].is-animating {
+    animation: icon-pulse var(--motion-fast) var(--ease-out) both;
+  }
+}
+
+@keyframes icon-nudge-x {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(calc(var(--motion-distance) / 2));
+  }
+}
+
+@keyframes icon-nudge-up {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(var(--motion-distance) * -1));
+  }
+}
+
+@keyframes icon-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(var(--motion-scale-hover));
+  }
+}
+
+@keyframes icon-rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(15deg);
+  }
+}
+
+@keyframes icon-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(calc(var(--motion-distance) / -4));
+  }
+  75% {
+    transform: translateX(calc(var(--motion-distance) / 4));
+  }
+}
+
+@keyframes icon-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.98);
+    opacity: 0.92;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Crossfade de navegación (View Transitions), 200–300 ms. */
+  ::view-transition-old(root) {
+    animation: 220ms var(--ease-out) both vt-fade-out;
+  }
+  ::view-transition-new(root) {
+    animation: 260ms var(--ease-out) both vt-fade-in;
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.001ms !important;
+    animation-name: none !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@layer components {
+  /* Estado vacío. */
+  .empty-state {
+    margin-top: 2.5rem;
+    display: grid;
+    gap: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: var(--muted-foreground);
+  }
+
+  /* Skeleton genérico. */
+  .skeleton {
+    height: 1rem;
+    border-radius: 0.125rem;
+    background: var(--muted);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  /* Chips de filtro. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
+    min-height: 44px;
+    min-width: 44px;
+    max-width: 100%;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .chip-active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  /* Tono acento (filtro de categoría): relleno de marca con texto oscuro AA. */
+  .chip-accent.chip-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--primary);
+  }
+  .chip-accent:not(.chip-active):hover {
+    border-color: var(--accent);
+    color: var(--accent-deep);
+  }
+
+  /* Fila de chips: scroll horizontal con snap en móvil, wrap en escritorio. */
+  .chips-row {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+  }
+  .chips-row::-webkit-scrollbar {
+    display: none;
+  }
+  .chips-row > * {
+    flex: 0 0 auto;
+    max-width: 100%;
+    scroll-snap-align: start;
+  }
+  @media (min-width: 768px) {
+    .chips-row {
+      flex-wrap: wrap;
+      overflow-x: visible;
+      scroll-snap-type: none;
+      padding-bottom: 0;
+    }
+    /* Modo wrap: el chip se encoge y el texto salta de línea si supera la
+       fila (p. ej. ubicaciones largas con zoom de texto 150%). */
+    .chips-row > * {
+      flex: 0 1 auto;
+    }
+  }
+
+  /* Divider blueprint. */
+  .divider-blueprint {
+    border-top: 2px solid var(--foreground);
+  }
+  .divider-blueprint-vertical {
+    border-left: 2px solid var(--foreground);
+  }
+
+  /* Alerts. */
+  .alert {
+    border-radius: 0.125rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 1rem 1.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .alert-error {
+    border-color: color-mix(in srgb, var(--error) 40%, var(--border));
+    background: var(--error-soft);
+    color: var(--error);
+  }
+  .alert-success {
+    border-color: color-mix(in srgb, var(--success) 40%, var(--border));
+    background: var(--success-soft);
+    color: var(--success);
+  }
+
+  /* Field messages. */
+  .field-error {
+    margin-top: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--accent-deep);
+  }
+  .field-help {
+    margin-top: 0.375rem;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+
+  /* Entrada del aviso de guardado (admin, Fase 10): solo transform/opacity. */
+  .alert-enter {
+    animation: alert-enter var(--motion-fast) var(--ease-out) both;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes alert-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alert-enter {
+    animation: none;
+  }
+}
+
+@layer components {
+  /* Entrada del hero (Fase 06 §6.1): solo transform/opacity y CSS puro, para que
+     el titular ya exista en el DOM y sea legible aunque no se ejecute JS. */
+  .hero-reveal {
+    opacity: 0;
+    transform: translateY(1.5rem);
+    animation: hero-rise var(--motion-hero) var(--ease-out) both;
+  }
+  .hero-reveal-1 {
+    animation-delay: 60ms;
+  }
+  .hero-reveal-2 {
+    animation-delay: 160ms;
+  }
+  .hero-reveal-3 {
+    animation-delay: 260ms;
+  }
+  .hero-reveal-4 {
+    animation-delay: 360ms;
+  }
+
+  /* Indicador de scroll (Fase 06 §6.1): bucle muy discreto solo con transform. */
+  .scroll-cue svg {
+    animation: scroll-cue 2.4s var(--ease-in-out) infinite;
+  }
+}
+
+@layer components {
+  /* Timeline vertical (Fase 08 §8.2): línea que se dibuja al hacer scroll.
+     Móvil: línea a la izquierda, una columna. Escritorio: línea al centro,
+     hitos alternados a izquierda/derecha. */
+  .timeline {
+    position: relative;
+  }
+
+  .timeline-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 6px;
+    width: 2px;
+    background: var(--border);
+    transform: translateX(-1px);
+    overflow: hidden;
+  }
+
+  /* Progreso de la línea (relleno de acento). */
+  .line-draw::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: top center;
+  }
+
+  /* Fallback (IO o sin soporte scroll-driven): oculta hasta dibujarse. */
+  .line-draw:not(.line-scroll)::after {
+    transform: scaleY(0);
+    transition: transform var(--motion-slow) var(--ease-out);
+  }
+  .line-draw.line-drawn:not(.line-scroll)::after {
+    transform: scaleY(1);
+  }
+
+  .timeline-list {
+    display: grid;
+    gap: 2.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .timeline-item {
+    position: relative;
+  }
+
+  .timeline-dot {
+    position: absolute;
+    top: 0.375rem;
+    left: 6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    background: var(--accent);
+    transform: translateX(-50%);
+    box-shadow: 0 0 0 4px var(--secondary);
+  }
+
+  .timeline-card {
+    width: 100%;
+    padding-left: 2.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .timeline-line,
+    .timeline-dot {
+      left: 50%;
+    }
+
+    .timeline-card {
+      width: 50%;
+      padding-left: 0;
+      padding-right: 2.5rem;
+      text-align: right;
+    }
+
+    .timeline-item--right .timeline-card {
+      margin-left: 50%;
+      padding-right: 0;
+      padding-left: 2.5rem;
+      text-align: left;
+    }
+  }
+}
+
+/* Dibujo guiado por scroll cuando el navegador lo soporta (sin JS). */
+@supports (animation-timeline: view()) {
+  .line-draw.line-scroll::after {
+    transform: scaleY(0);
+    animation: line-draw-grow linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+}
+
+@keyframes line-draw-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line-draw::after {
+    transform: scaleY(1) !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@keyframes hero-rise {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scroll-cue {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Micro-animación del icono al interactuar con su contenedor (trigger "parent"). */
+  .group:hover [data-icon-motion="nudge-x"],
+  .group:focus-visible [data-icon-motion="nudge-x"] {
+    animation: icon-nudge-x var(--motion-fast) var(--ease-out) both;
+  }
+  .group:hover [data-icon-motion="nudge-up"],
+  .group:focus-visible [data-icon-motion="nudge-up"] {
+    animation: icon-nudge-up var(--motion-fast) var(--ease-out) both;
+  }
+  .group:hover [data-icon-motion="pop"],
+  .group:focus-visible [data-icon-motion="pop"] {
+    animation: icon-pop var(--motion-fast) var(--ease-out) both;
+  }
+  .group:hover [data-icon-motion="rotate"],
+  .group:focus-visible [data-icon-motion="rotate"] {
+    animation: icon-rotate var(--motion-fast) var(--ease-out) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-reveal {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  .scroll-cue svg {
+    animation: none;
+  }
+}
+
+/* Barra de progreso de scroll: CSS puro, oculta si el navegador no la soporta. */
+@layer components {
+  .scroll-progress {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 2px;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    background: var(--accent);
+    pointer-events: none;
+    z-index: 50;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: scroll-progress-grow linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes scroll-progress-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress {
+    display: none;
   }
 }

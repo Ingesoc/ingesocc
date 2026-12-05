@@ -145,6 +145,24 @@ test.describe('Sitio público', () => {
     expect(overflowProjects).toBe(false);
   });
 
+  test('menú móvil: cierra con Escape, devuelve el foco y bloquea el scroll', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+
+    const toggle = page.getByRole('button', { name: 'Abrir menú' });
+    await toggle.click();
+    await expect(page.getByRole('navigation', { name: 'Menú móvil' })).toBeVisible();
+
+    // El fondo no debe poder desplazarse mientras el menú está abierto.
+    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+
+    // Escape cierra el menú y devuelve el foco al botón que lo abrió.
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('navigation', { name: 'Menú móvil' })).toHaveCount(0);
+    await expect(toggle).toBeFocused();
+    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('');
+  });
+
   test('el filtro de categorías se sincroniza con ?categoria= y sobrevive un reload', async ({ page }) => {
     await page.goto('/proyectos');
 
@@ -175,12 +193,13 @@ test.describe('Sitio público', () => {
       'true',
     );
 
-    // Volver a "Todos" elimina el query param.
-    await page.getByRole('button', { name: 'Todos', exact: true }).click();
+    // Volver a "Todos" elimina el query param. Hay dos filas de filtros
+    // (Categoría y Ubicación) y ambas tienen un botón "Todos": se acota al
+    // grupo con aria-label de la fila Categoría (strict-mode).
+    const categoryRow = page.getByRole('group', { name: 'Filtrar por categoría' });
+    const categoryTodos = categoryRow.getByRole('button', { name: 'Todos', exact: true });
+    await categoryTodos.click();
     await expect(page).toHaveURL(/\/proyectos$/);
-    await expect(page.getByRole('button', { name: 'Todos', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await expect(categoryTodos).toHaveAttribute('aria-pressed', 'true');
   });
 });

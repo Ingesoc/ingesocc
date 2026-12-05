@@ -1,11 +1,41 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { LucideArrowUpRight, LucideChevronDown } from '@lucide/angular';
+import { LucideArrowUpRight, LucideChevronDown, LucideMessageCircle, LucideStar } from '@lucide/angular';
 import { ContentBlocksService } from '../content-blocks/data-access/content-blocks.service';
 import { ProjectsService } from '../projects/data-access/projects.service';
 import { ServicesService } from '../services/data-access/services.service';
+import { TestimonialsService } from '../testimonials/data-access/testimonials.service';
 import { ProjectCardComponent } from '../projects/public/project-card.component';
+import { CounterDirective, IconMotionDirective, RevealDirective } from '../../shared/icons';
+import { OPERACIONES } from '../about/operaciones.data';
+import { CONTACT } from '../../core/site-config';
 import { CLOUDINARY_TRANSFORMS, withCloudinaryTransform } from '../../core/cloudinary-urls';
+import { safeHref } from '../../core/url-utils';
+
+/** Cómo trabajamos (Fase 2). Copy [PENDIENTE: validar con el cliente]. */
+const PROCESS_STEPS = [
+  {
+    n: '01',
+    title: 'Diseño',
+    description: 'Levantamiento, planimetría y conceptualización del proyecto a la medida de sus objetivos.',
+  },
+  {
+    n: '02',
+    title: 'Ingeniería',
+    description: 'Cálculo estructural, memoria técnica y planos de detalle listos para ejecutar.',
+  },
+  {
+    n: '03',
+    title: 'Construcción',
+    description: 'Ejecución y control en obra con seguimiento permanente de calidad y seguridad.',
+  },
+  {
+    n: '04',
+    title: 'Entrega',
+    description: 'Puesta en marcha, documentación y acompañamiento después del cierre.',
+  },
+] as const;
 
 /** Composición editorial del mosaico de destacados (Home).
  *
@@ -22,13 +52,15 @@ const BLOCK_B = ['md:col-span-4 md:row-span-2', 'md:col-span-4 md:row-span-2', '
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, LucideArrowUpRight, LucideChevronDown, ProjectCardComponent],
+  imports: [RouterLink, LucideArrowUpRight, LucideChevronDown, LucideMessageCircle, LucideStar, ProjectCardComponent, CounterDirective, IconMotionDirective, RevealDirective],
   templateUrl: './home.component.html',
 })
 export class HomeComponent {
   private readonly blocks = inject(ContentBlocksService);
   private readonly projects = inject(ProjectsService);
   private readonly services = inject(ServicesService);
+  private readonly testimonials = inject(TestimonialsService);
+  private readonly document = inject(DOCUMENT);
 
   readonly heroTitle = computed(() => this.blocks.text('home', 'hero.title', 'Construimos espacios que trascienden.'));
   readonly heroSubtitle = computed(() => this.blocks.text('home', 'hero.subtitle', ''));
@@ -39,6 +71,25 @@ export class HomeComponent {
       CLOUDINARY_TRANSFORMS.hero,
     ),
   );
+
+  constructor() {
+    effect(() => {
+      const url = this.heroBackground();
+      if (!url) return;
+      const id = 'preload-hero-home';
+      if (this.document.getElementById(id)) return;
+      const link = this.document.createElement('link');
+      link.id = id;
+      link.rel = 'preload';
+      link.as = 'image';
+      link.href = url;
+      link.setAttribute('fetchpriority', 'high');
+      link.setAttribute('imagesizes', '100vw');
+      this.document.head.appendChild(link);
+    });
+  }
+
+
 
   readonly years = computed(() => this.blocks.number('home', 'stats.years_experience', 15));
   readonly projectsExecuted = computed(() => this.blocks.number('home', 'stats.projects_executed', 120));
@@ -67,10 +118,44 @@ export class HomeComponent {
   readonly ctaTitle = computed(() => this.blocks.text('home', 'cta.title', '¿Tiene un proyecto en mente?'));
   readonly ctaLabel = computed(() => this.blocks.text('global', 'cta_label', 'Solicitar Cotización'));
 
+  /** CTA de WhatsApp del CTA final (contact.whatsapp; fallo: dato real verificado). */
+  readonly whatsappUrl = computed(
+    () => safeHref(this.blocks.text('contact', 'whatsapp', CONTACT.whatsapp)) ?? CONTACT.whatsapp,
+  );
+
   /** Solo `featured = true`, ordenados por sort_order (plan 1.2.2). */
   readonly featuredProjects = this.projects.featured;
 
   readonly previewServices = computed(() => this.services.published().slice(0, 3));
+
+  /** Solo testimonios publicados (RLS ya filtra); la sección se oculta si no hay. */
+  readonly testimonios = this.testimonials.published;
+
+  /** Enumeración del CTA final: "07" si existe la sección de testimonios. */
+  readonly ctaKicker = computed(() => (this.testimonios().length > 0 ? '07' : '06'));
+
+  /** ¿El testimonio tiene valoración para mostrar? (evita `!=` en el template). */
+  isStarred(rating: number | null): boolean {
+    return rating !== null;
+  }
+
+  /** ¿La estrella `star` (1–5) se pinta rellena para esta valoración? */
+  starFilled(star: number, rating: number | null): boolean {
+    return rating !== null && star <= rating;
+  }
+
+  readonly processSteps = PROCESS_STEPS;
+
+  /** Primeras imágenes reales de obra para la preview de Operaciones (q_auto/f_auto). */
+  readonly operacionesPreview = computed(() =>
+    OPERACIONES.flatMap((group) => group.media)
+      .filter((media) => media.type === 'image')
+      .slice(0, 4)
+      .map((media) => ({
+        src: withCloudinaryTransform(media.src, CLOUDINARY_TRANSFORMS.gallery),
+        alt: media.alt,
+      })),
+  );
 
   /** Span de la tarjeta `index` dentro del mosaico (ver patrón arriba). */
   masonryClass(index: number, total: number): string {
