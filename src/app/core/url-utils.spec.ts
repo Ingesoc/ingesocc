@@ -42,7 +42,7 @@ describe('url-utils', () => {
 
   describe('toMailtoHref', () => {
     it('crea mailto para correos válidos', () => {
-      expect(toMailtoHref(' gerencia.ingesocc@gmail.com ')).toBe('mailto:gerencia.ingesocc@gmail.com');
+      expect(toMailtoHref(' gerencia@ingesocc.com ')).toBe('mailto:gerencia@ingesocc.com');
     });
 
     it('rechaza correos inválidos o con saltos de línea', () => {

@@ -12,8 +12,8 @@ import { OPERACIONES } from './operaciones.data';
 /** Slots fijos del timeline (plan 1.4): el admin edita el contenido, no la estructura. */
 const TIMELINE_KEYS = ['item1', 'item2', 'item3', 'item4'] as const;
 
-/** Slots fijos del equipo (plan 1.4): 4 miembros editables, sin añadir/quitar sin cambio de código. */
-const TEAM_KEYS = ['member1', 'member2', 'member3', 'member4'] as const;
+/** Slots fijos del equipo (plan 1.4): 3 miembros editables, sin añadir/quitar sin cambio de código. */
+const TEAM_KEYS = ['member1', 'member2', 'member3'] as const;
 
 /**
  * Slots fijos de certificaciones/licencias (plan 1.4): 4 cupos editables vía CMS.
@@ -69,15 +69,22 @@ export class AboutComponent {
   );
 
   readonly team = computed(() =>
-    TEAM_KEYS.map((key) => ({
-      key,
-      name: this.blocks.text('about', `equipo.${key}.name`),
-      role: this.blocks.text('about', `equipo.${key}.role`),
-      photo: withCloudinaryTransform(
-        this.blocks.image('about', `equipo.${key}.photo`),
-        CLOUDINARY_TRANSFORMS.thumbnail,
-      ),
-    })),
+    TEAM_KEYS.map((key) => {
+      const name = this.blocks.text('about', `equipo.${key}.name`);
+      const words = name.trim().split(/\s+/).filter(Boolean);
+      const initials =
+        words.length >= 2 ? words[0][0] + words[words.length - 1][0] : (words[0]?.[0] ?? '');
+      return {
+        key,
+        name,
+        role: this.blocks.text('about', `equipo.${key}.role`),
+        initials: initials.toUpperCase(),
+        photo: withCloudinaryTransform(
+          this.blocks.image('about', `equipo.${key}.photo`),
+          CLOUDINARY_TRANSFORMS.thumbnail,
+        ),
+      };
+    }),
   );
 
   /**

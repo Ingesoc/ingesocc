@@ -24,7 +24,7 @@ export const routes: Routes = [
         data: {
           title: 'Quiénes Somos',
           description:
-            'Trayectoria, misión, visión y equipo de Ingesocc S.A.S.: más de 15 años construyendo infraestructura, industria y salud.',
+            'Trayectoria, misión, visión y equipo de Ingesocc S.A.S.: más de 30 años construyendo infraestructura, industria y salud.',
         },
       },
       {

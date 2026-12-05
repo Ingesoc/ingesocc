@@ -55,7 +55,7 @@ const BLOCK_ROW = {
   page: 'home',
   section_key: 'hero.title',
   type: 'text',
-  value_text: 'Construimos espacios que trascienden.',
+  value_text: 'Ingeniería estructural de alta precisión. Proyectos que perduran.',
   value_number: null,
   value_image_path: null,
 };
@@ -120,7 +120,7 @@ describe('ContentBlocksService', () => {
     }
     expect(thrown).toBeDefined();
     // El cambio NO se aplicó en memoria.
-    expect(service.text('home', 'hero.title')).toBe('Construimos espacios que trascienden.');
+    expect(service.text('home', 'hero.title')).toBe('Ingeniería estructural de alta precisión. Proyectos que perduran.');
   });
 
   it('aplica en memoria (sin romper) cuando la tabla no existe (42P01)', async () => {

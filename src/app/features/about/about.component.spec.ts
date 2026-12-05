@@ -122,7 +122,7 @@ describe('AboutComponent (Fase 08: timeline y galería)', () => {
     return fixture;
   }
 
-  it('dibuja el timeline con la línea animada y un hito por slot', () => {
+  it('dibuja el timeline con la línea animada y un proyecto por slot', () => {
     const fixture = setupDom({
       'timeline.item1.year': '2005',
       'timeline.item1.title': 'Fundación',

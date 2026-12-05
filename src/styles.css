@@ -211,6 +211,18 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Compensa el header fijo al saltar a una ancla (#stats, #servicios, etc.):
+   sin esto, el destino queda oculto bajo la barra de navegación. */
+:where(section[id], div[id], main[id]) {
+  scroll-margin-top: 6rem;
+}
+
+@media (width >= 48rem) {
+  :where(section[id], div[id], main[id]) {
+    scroll-margin-top: 7rem;
+  }
+}
+
 /* Respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   html {

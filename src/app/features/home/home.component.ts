@@ -62,7 +62,9 @@ export class HomeComponent {
   private readonly testimonials = inject(TestimonialsService);
   private readonly document = inject(DOCUMENT);
 
-  readonly heroTitle = computed(() => this.blocks.text('home', 'hero.title', 'Construimos espacios que trascienden.'));
+  readonly heroTitle = computed(() =>
+    this.blocks.text('home', 'hero.title', 'Ingeniería estructural de alta precisión. Proyectos que perduran.'),
+  );
   readonly heroSubtitle = computed(() => this.blocks.text('home', 'hero.subtitle', ''));
   readonly heroCtaLabel = computed(() => this.blocks.text('home', 'hero.cta_label', 'Hablemos'));
   readonly heroBackground = computed(() =>
@@ -91,8 +93,7 @@ export class HomeComponent {
 
 
 
-  readonly years = computed(() => this.blocks.number('home', 'stats.years_experience', 15));
-  readonly projectsExecuted = computed(() => this.blocks.number('home', 'stats.projects_executed', 120));
+  readonly years = computed(() => this.blocks.number('home', 'stats.years_experience', 30));
   readonly sectorsServed = computed(() => this.blocks.number('home', 'stats.sectors_served', 8));
 
   readonly capacidadTitle = computed(() => this.blocks.text('home', 'capacidad.title', 'Nuestra Capacidad a su Servicio'));

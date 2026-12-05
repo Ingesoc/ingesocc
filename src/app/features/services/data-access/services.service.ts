@@ -92,7 +92,7 @@ const SEED_SERVICES: Service[] = [
   },
   {
     id: 's05',
-    name: 'Fabricación Metálica',
+    name: 'Fabricación de estructuras metálicas',
     slug: 'fabricacion-metalica',
     description:
       'Especialistas en la fabricación a medida de estructuras metálicas de alta precisión para cualquier tipo de proyecto.',

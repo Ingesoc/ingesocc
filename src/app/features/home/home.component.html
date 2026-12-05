@@ -39,13 +39,13 @@
   </section>
 
   <!-- ── STATS / RESULTADOS ────────────────────────────────── -->
-  <section id="stats" class="border-b border-border bg-background">
+  <section id="stats" class="scroll-mt-24 border-b border-border bg-background md:scroll-mt-28">
     <div class="wrap grid gap-8 py-14 md:grid-cols-12 md:items-center md:py-16">
       <div class="md:col-span-4">
         <p class="kicker mb-3 text-accent-deep">Respaldo en cifras</p>
         <p class="text-sm leading-6 text-muted-foreground">Trayectoria verificable en obra propia y para terceros.</p>
       </div>
-      <div class="grid grid-cols-1 divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0 md:col-span-8">
+      <div class="grid grid-cols-1 divide-y divide-border sm:grid-cols-2 sm:divide-x sm:divide-y-0 md:col-span-8">
         <div appReveal [revealIndex]="0" class="py-6 sm:px-[min(2rem,4vw)] sm:first:pl-0 sm:last:pr-0">
           <p class="text-6xl font-bold tabular-nums tracking-tight md:text-7xl">
             <span [appCounter]="years()">0</span><span class="text-accent">+</span>
@@ -53,12 +53,6 @@
           <p class="mt-3 text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Años de experiencia</p>
         </div>
         <div appReveal [revealIndex]="1" class="py-6 sm:px-[min(2rem,4vw)] sm:first:pl-0 sm:last:pr-0">
-          <p class="text-6xl font-bold tabular-nums tracking-tight md:text-7xl">
-            <span [appCounter]="projectsExecuted()">0</span><span class="text-accent">+</span>
-          </p>
-          <p class="mt-3 text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Proyectos ejecutados</p>
-        </div>
-        <div appReveal [revealIndex]="2" class="py-6 sm:px-[min(2rem,4vw)] sm:first:pl-0 sm:last:pr-0">
           <p class="text-6xl font-bold tabular-nums tracking-tight md:text-7xl">
             <span [appCounter]="sectorsServed()">0</span><span class="text-accent">+</span>
           </p>
@@ -82,7 +76,7 @@
         </a>
       </div>
 
-      <div class="grid auto-rows-[260px] grid-cols-1 gap-4 md:auto-rows-[300px] md:grid-cols-12">
+      <div class="grid auto-rows-[minmax(260px,auto)] grid-cols-1 gap-4 md:auto-rows-[minmax(300px,auto)] md:grid-cols-12">
         @for (project of featuredProjects(); track project.slug; let i = $index) {
           <app-project-card appReveal [revealIndex]="i % 6" [project]="project" [className]="masonryClass(i, featuredProjects().length)" [priority]="i < 2" />
         }

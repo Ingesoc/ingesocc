@@ -15,7 +15,7 @@ import { SupabaseStorageService } from '../../core/supabase-storage.service';
 const REAL_CONTACT = {
   phone: '+57 312 737 0811',
   whatsapp: 'https://wa.me/573127370811',
-  email: 'gerencia.ingesocc@gmail.com',
+  email: 'gerencia@ingesocc.com',
   address: 'Armenia – km 6 vía La Tebaida, Bodega 2',
 };
 
