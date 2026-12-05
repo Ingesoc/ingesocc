@@ -1,5 +1,5 @@
 <header
-  class="fixed inset-x-0 top-0 z-40 text-white transition-[background-color,border-color,box-shadow] duration-300"
+  class="fixed inset-x-0 top-0 z-40 pt-[var(--safe-top)] pr-[var(--safe-right)] pl-[var(--safe-left)] text-white transition-[background-color,border-color,box-shadow] duration-300"
   [ngClass]="{
     'border-b border-white/10 bg-primary/90 shadow-lg backdrop-blur-sm': isScrolled()
   }"
@@ -56,24 +56,24 @@
     <nav
       #mobileMenu
       id="mobile-menu"
-      class="fixed inset-0 z-0 flex flex-col overflow-y-auto overscroll-contain bg-primary lg:hidden"
+      class="fixed inset-0 z-0 flex flex-col overflow-y-auto overscroll-contain bg-primary pr-[var(--safe-right)] pl-[var(--safe-left)] lg:hidden"
       aria-label="Menú móvil"
     >
-      <div class="wrap flex flex-col gap-1 pt-24 pb-8 sm:pt-28">
+      <div class="wrap flex flex-col gap-1 pt-[calc(6rem+var(--safe-top))] pb-8 sm:pt-[calc(7rem+var(--safe-top))]">
         @for (item of navItems; track item.link; let i = $index) {
           <a
             [routerLink]="item.link"
             (click)="toggleMenu()"
-            class="group flex items-baseline gap-5 border-b border-white/10 py-5"
+            class="group flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-white/10 py-5 sm:gap-x-5"
           >
             <span class="text-xs font-bold tracking-[0.3em] text-accent">0{{ i + 1 }}</span>
-            <span class="text-4xl font-bold tracking-tight text-white transition-colors group-hover:text-accent">{{ item.label }}</span>
+            <span class="min-w-0 break-words text-4xl font-bold tracking-tight text-white transition-colors group-hover:text-accent">{{ item.label }}</span>
             <svg lucideArrowUpRight class="ml-auto h-6 w-6 text-on-dark-muted transition-colors group-hover:text-accent" />
           </a>
         }
       </div>
-      <div class="wrap mt-auto pb-12 pt-6">
-        <a routerLink="/contacto" (click)="toggleMenu()" class="btn btn-accent w-full">
+      <div class="wrap mt-auto pt-6 pb-[calc(3rem+var(--safe-bottom))]">
+        <a routerLink="/contacto" (click)="toggleMenu()" class="btn btn-accent min-h-12 w-full">
           {{ ctaLabel() }}
           <svg lucideArrowUpRight class="h-4 w-4" />
         </a>

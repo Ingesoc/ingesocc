@@ -38,8 +38,8 @@
     </div>
   } @else {
     <!-- Tabla -->
-    <div class="mt-10 overflow-hidden rounded-sm border border-border bg-surface">
-      <div class="hidden grid-cols-12 items-center gap-4 border-b border-border bg-background px-6 py-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground md:grid">
+    <div class="mt-10 rounded-sm border border-border bg-surface">
+      <div class="hidden grid-cols-12 items-center gap-4 border-b border-border bg-background px-6 py-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground xl:grid">
         <div class="col-span-5">Proyecto</div>
         <div class="col-span-2">Categorías</div>
         <div class="col-span-1 text-center">Valor</div>
@@ -48,9 +48,9 @@
       </div>
 
       @for (project of adminProjects(); track project.id) {
-        <div class="grid grid-cols-1 gap-4 border-b border-border px-6 py-4 last:border-b-0 md:grid-cols-12 md:items-center">
+        <div class="grid grid-cols-1 gap-4 border-b border-border px-6 py-4 last:border-b-0 xl:grid-cols-12 xl:items-center">
           <!-- Proyecto + badges -->
-          <div class="flex items-center gap-4 md:col-span-5">
+          <div class="flex min-w-0 items-center gap-4 xl:col-span-5">
             <div class="h-14 w-20 shrink-0 overflow-hidden rounded-sm bg-secondary">
               @if (coverUrl(project)) {
                 <img [src]="coverUrl(project)" [alt]="project.title" width="400" height="400" loading="lazy" decoding="async" class="h-full w-full object-cover" />
@@ -72,20 +72,20 @@
             </div>
           </div>
 
-          <div class="flex items-baseline justify-between gap-3 md:col-span-2 md:block">
-            <span class="text-[10px] font-bold uppercase tracking-[0.18em] md:hidden">Categorías</span>
-            <span class="text-sm">{{ categoryNames(project) || '—' }}</span>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 xl:col-span-2 xl:block">
+            <span class="text-[10px] font-bold uppercase tracking-[0.18em] xl:hidden">Categorías</span>
+            <span class="min-w-0 break-words text-sm">{{ categoryNames(project) || '—' }}</span>
           </div>
-          <div class="flex items-baseline justify-between gap-3 md:col-span-1 md:block md:text-center">
-            <span class="text-[10px] font-bold uppercase tracking-[0.18em] md:hidden">Valor</span>
-            <span class="text-sm">{{ project.priceMinWages !== null ? project.priceMinWages : '—' }}</span>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 xl:col-span-1 xl:block xl:text-center">
+            <span class="text-[10px] font-bold uppercase tracking-[0.18em] xl:hidden">Valor</span>
+            <span class="min-w-0 break-words text-sm">{{ project.priceMinWages !== null ? project.priceMinWages : '—' }}</span>
           </div>
-          <div class="flex items-baseline justify-between gap-3 md:col-span-1 md:block md:text-center">
-            <span class="text-[10px] font-bold uppercase tracking-[0.18em] md:hidden">Orden</span>
-            <span class="text-sm">{{ project.sortOrder }}</span>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 xl:col-span-1 xl:block xl:text-center">
+            <span class="text-[10px] font-bold uppercase tracking-[0.18em] xl:hidden">Orden</span>
+            <span class="min-w-0 break-words text-sm">{{ project.sortOrder }}</span>
           </div>
 
-          <div class="flex items-center gap-1 md:col-span-3 md:justify-end">
+          <div class="flex min-w-0 flex-wrap items-center gap-1 xl:col-span-3 xl:justify-end">
             <a [routerLink]="['/admin/proyectos', project.id]" class="btn btn-outline btn-sm border-border text-muted-foreground hover:border-accent">
               <svg lucidePencil aria-hidden="true" class="h-3.5 w-3.5" /> Editar
             </a>

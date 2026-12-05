@@ -39,34 +39,34 @@
     </div>
   } @else {
     <!-- Tabla -->
-    <div class="mt-10 overflow-hidden rounded-sm border border-border bg-surface">
-      <div class="hidden grid-cols-12 items-center gap-4 border-b border-border bg-background px-6 py-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground md:grid">
-        <div class="col-span-5">Autor</div>
-        <div class="col-span-4">Testimonio</div>
+    <div class="mt-10 rounded-sm border border-border bg-surface">
+      <div class="hidden grid-cols-12 items-center gap-4 border-b border-border bg-background px-6 py-3 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground xl:grid">
+        <div class="col-span-4">Autor</div>
+        <div class="col-span-3">Testimonio</div>
         <div class="col-span-1 text-center">Estrellas</div>
-        <div class="col-span-2 text-center">Estado</div>
+        <div class="col-span-1 text-center">Estado</div>
         <div class="col-span-3 text-right">Acciones</div>
       </div>
 
       @for (testimonial of adminTestimonials(); track testimonial.id) {
-        <div class="grid grid-cols-1 gap-4 border-b border-border px-6 py-4 last:border-b-0 md:grid-cols-12 md:items-center">
-          <div class="min-w-0 md:col-span-5">
+        <div class="grid grid-cols-1 gap-4 border-b border-border px-6 py-4 last:border-b-0 xl:grid-cols-12 xl:items-center">
+          <div class="min-w-0 xl:col-span-4">
             <p class="truncate font-bold tracking-tight">{{ testimonial.author }}</p>
             @if (testimonial.role) {
               <p class="mt-0.5 truncate text-xs text-muted-foreground">{{ testimonial.role }}</p>
             }
           </div>
 
-          <div class="md:col-span-4">
-            <span class="block text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground md:hidden">Testimonio</span>
-            <p class="mt-1.5 text-sm leading-6 text-muted-foreground md:mt-0">{{ quotePreview(testimonial) }}</p>
+          <div class="min-w-0 xl:col-span-3">
+            <span class="block text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground xl:hidden">Testimonio</span>
+            <p class="mt-1.5 max-w-full text-sm leading-6 text-muted-foreground [overflow-wrap:anywhere] xl:mt-0">{{ quotePreview(testimonial) }}</p>
           </div>
-          <div class="flex items-baseline justify-between gap-3 md:col-span-1 md:block md:text-center">
-            <span class="text-[10px] font-bold uppercase tracking-[0.18em] md:hidden">Estrellas</span>
-            <span class="text-sm">{{ testimonial.rating ?? '—' }}</span>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 xl:col-span-1 xl:block xl:text-center">
+            <span class="text-[10px] font-bold uppercase tracking-[0.18em] xl:hidden">Estrellas</span>
+            <span class="min-w-0 break-words text-sm">{{ testimonial.rating ?? '—' }}</span>
           </div>
-          <div class="md:col-span-2 md:text-center">
-            <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground md:hidden">Estado</span>
+          <div class="min-w-0 xl:col-span-1 xl:text-center">
+            <span class="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground xl:hidden">Estado</span>
             @if (testimonial.status === 'published') {
               <span class="badge badge-ok">Publicado</span>
             } @else {
@@ -74,7 +74,7 @@
             }
           </div>
 
-          <div class="flex items-center gap-1 md:col-span-3 md:justify-end">
+          <div class="flex min-w-0 flex-wrap items-center gap-1 xl:col-span-3 xl:justify-end">
             <a [routerLink]="['/admin/testimonios', testimonial.id]" class="btn btn-outline btn-sm border-border text-muted-foreground hover:border-accent">
               <svg lucidePencil aria-hidden="true" class="h-3.5 w-3.5" /> Editar
             </a>

@@ -1,6 +1,6 @@
 <div class="flex min-h-screen bg-background text-foreground">
   <!-- ── SIDEBAR (desktop) ─────────────────────────────── -->
-  <aside class="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-primary text-white md:flex">
+  <aside class="safe-area-inset sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-primary text-white md:flex">
     <a routerLink="/admin" class="flex items-center gap-3 px-6 pb-6 pt-7">
       <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/20">
         <img src="/logo/logo.png" alt="" width="40" height="40" class="h-full w-full object-cover" />
@@ -18,7 +18,8 @@
           [routerLink]="item.link"
           routerLinkActive="bg-white/[0.07] text-white"
           [routerLinkActiveOptions]="{ exact: item.exact }"
-          class="group relative flex items-center gap-3 rounded-sm px-3 py-2.5 text-[13px] font-semibold text-white/60 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white"
+          [attr.aria-current]="isActive(item) ? 'page' : null"
+          class="group relative flex min-h-11 items-center gap-3 rounded-sm px-3 py-2.5 text-[13px] font-semibold text-white/60 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white"
         >
           <span [class]="isActive(item) ? 'absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-accent' : 'absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-transparent'"></span>
           <ng-container [ngSwitch]="item.icon">
@@ -40,16 +41,18 @@
   </aside>
 
   <!-- ── CONTENIDO ─────────────────────────────────────── -->
-  <div class="flex min-w-0 flex-1 flex-col md:pl-64">
+  <div class="flex min-w-0 flex-1 flex-col">
     <!-- Topbar -->
-    <header class="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
-      <div class="flex h-16 items-center gap-4 px-5 md:px-8">
+    <header class="sticky top-0 z-30 border-b border-border bg-surface/95 pt-[var(--safe-top)] pr-[var(--safe-right)] pl-[var(--safe-left)] backdrop-blur">
+      <div class="flex h-16 items-center gap-2 px-5 sm:gap-4 md:px-8">
         <button
           type="button"
+          #menuButton
           (click)="toggleMobileMenu()"
           [attr.aria-expanded]="mobileMenuOpen()"
-          aria-label="Abrir menú del panel"
-          class="flex h-10 w-10 items-center justify-center rounded-sm border border-border text-muted-foreground transition-colors hover:border-accent-deep hover:text-accent-deep md:hidden"
+          aria-controls="admin-mobile-menu"
+          [attr.aria-label]="mobileMenuOpen() ? 'Cerrar menú del panel' : 'Abrir menú del panel'"
+          class="flex h-11 w-11 shrink-0 min-w-11 items-center justify-center rounded-sm border border-border text-muted-foreground transition-colors hover:border-accent-deep hover:text-accent-deep md:hidden"
         >
           @if (mobileMenuOpen()) {
             <svg lucideX class="h-5 w-5" />
@@ -58,38 +61,50 @@
           }
         </button>
 
-        <nav class="flex items-center gap-2 text-xs" aria-label="Migajas de pan">
-          <span class="font-bold uppercase tracking-[0.18em] text-foreground">Panel</span>
-          <span class="text-muted-foreground">/</span>
-          <span class="font-semibold uppercase tracking-[0.18em] text-muted-foreground">{{ sectionLabel() }}</span>
+        <nav class="hidden min-w-0 items-center gap-2 text-xs sm:flex" aria-label="Migajas de pan">
+          <span class="shrink-0 font-bold uppercase tracking-[0.18em] text-foreground">Panel</span>
+          <span class="shrink-0 text-muted-foreground">/</span>
+          <span class="truncate font-semibold uppercase tracking-[0.18em] text-muted-foreground">{{ sectionLabel() }}</span>
         </nav>
 
-        <div class="ml-auto flex items-center gap-5">
-          <p class="hidden text-xs font-semibold text-muted-foreground lg:block">{{ userEmail() }}</p>
-          <button type="button" (click)="logout()" class="flex items-center gap-2 rounded-sm px-2 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-accent-deep">
+        <div class="ml-auto flex min-w-0 items-center gap-2 sm:gap-5">
+          <p class="hidden min-w-0 max-w-48 truncate text-xs font-semibold text-muted-foreground lg:block">{{ userEmail() }}</p>
+          <button type="button" (click)="logout()" aria-label="Cerrar sesión" class="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-sm px-2 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-accent-deep">
             <svg lucideLogOut class="h-4 w-4" />
             <span class="hidden sm:inline">Cerrar sesión</span>
           </button>
         </div>
       </div>
 
-      <!-- Menú móvil del panel -->
-      @if (mobileMenuOpen()) {
-        <nav class="border-t border-border bg-surface p-3 md:hidden" aria-label="Navegación móvil del panel">
-          @for (item of navItems; track item.link) {
-            <a
-              [routerLink]="item.link"
-              [routerLinkActiveOptions]="{ exact: item.exact }"
-              routerLinkActive="bg-secondary text-foreground"
-              (click)="toggleMobileMenu()"
-              class="flex items-center gap-3 rounded-sm px-4 py-3 text-[13px] font-semibold uppercase tracking-[0.12em] text-muted-foreground transition-colors"
-            >
-              {{ item.label }}
-            </a>
-          }
-        </nav>
-      }
     </header>
+
+    <!-- Menú móvil del panel: drawer independiente con scroll interno. No
+         empuja el contenido (clave a 568px y en horizontal) y mantiene el foco
+         dentro mientras está abierto. -->
+    <div
+      id="admin-mobile-menu"
+      class="fixed inset-x-0 bottom-0 top-[calc(4rem+var(--safe-top))] z-20 overflow-y-auto overscroll-contain border-t border-border bg-surface pr-[var(--safe-right)] pb-[var(--safe-bottom)] pl-[var(--safe-left)] md:hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Navegación móvil del panel"
+      [hidden]="!mobileMenuOpen()"
+    >
+      <nav class="flex flex-col p-3" aria-label="Secciones del panel">
+        @for (item of navItems; track item.link) {
+          <a
+            #mobileLink
+            [routerLink]="item.link"
+            [routerLinkActiveOptions]="{ exact: item.exact }"
+            routerLinkActive="bg-secondary text-foreground"
+            [attr.aria-current]="isActive(item) ? 'page' : null"
+            (click)="closeMobileMenu()"
+            class="flex min-h-11 items-center gap-3 rounded-sm px-4 py-3 text-[13px] font-semibold uppercase tracking-[0.12em] text-muted-foreground transition-colors"
+          >
+            {{ item.label }}
+          </a>
+        }
+      </nav>
+    </div>
 
     <main class="flex-1 px-5 py-8 md:px-10 md:py-10">
       <router-outlet />

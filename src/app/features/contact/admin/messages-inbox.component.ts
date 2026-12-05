@@ -35,10 +35,11 @@ export class MessagesInboxComponent implements OnInit {
 
   /** Resalta spam y mensajes sin leer sin anidar ternarios en la plantilla. */
   cardClass(item: ContactMessage): string {
-    if (item.is_spam) return 'rounded-sm border border-accent/50 bg-accent-soft/40 p-6';
+    const base = 'w-full min-w-0 max-w-full break-words rounded-sm border p-6';
+    if (item.is_spam) return `${base} border-accent/50 bg-accent-soft/40`;
     return item.read
-      ? 'rounded-sm border border-border bg-surface p-6'
-      : 'rounded-sm border-l-2 border-l-accent border border-border bg-surface p-6';
+      ? `${base} border-border bg-surface`
+      : `${base} border-l-2 border-l-accent border-border bg-surface`;
   }
 
   /** ¿El lead trae contexto comercial del formulario (tipo/presupuesto/plazo)? */

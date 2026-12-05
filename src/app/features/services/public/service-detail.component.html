@@ -3,13 +3,13 @@
   <section class="relative overflow-hidden bg-primary text-white">
     <div class="absolute inset-0 bg-gradient-to-br from-primary via-primary to-[#221f1b]"></div>
     <div class="wrap relative pb-16 pt-36 md:pb-24 md:pt-48">
-      <nav class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-white/50" aria-label="Ruta de página">
-        <a routerLink="/servicios" class="transition-colors hover:text-white">Servicios</a>
+      <nav class="flex min-w-0 items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-white/50" aria-label="Ruta de página">
+        <a routerLink="/servicios" class="inline-flex min-h-11 min-w-6 shrink-0 items-center transition-colors hover:text-white">Servicios</a>
         <span class="text-accent">/</span>
-        <span class="text-white/80">{{ service.name }}</span>
+        <span class="min-w-0 break-words text-white/80">{{ service.name }}</span>
       </nav>
 
-      <div class="mt-8 grid gap-10 md:grid-cols-12 md:items-end">
+      <div class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 md:grid-cols-12 md:items-end">
         <div class="min-w-0 md:col-span-8">
           <h1 class="text-balance [overflow-wrap:anywhere] text-5xl font-bold leading-[0.98] tracking-[-0.03em] md:text-7xl">{{ service.name }}</h1>
           <p class="mt-6 max-w-2xl text-base leading-7 text-white/70 md:text-lg md:leading-8">{{ service.description }}</p>
@@ -29,12 +29,12 @@
 
   <!-- ── ALCANCE ─────────────────────────────────────────── -->
   <section class="bg-background py-16 md:py-24">
-    <div class="wrap grid gap-12 md:grid-cols-12">
-      <div class="md:col-span-4">
+    <div class="wrap grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-12 md:gap-10 lg:gap-12">
+      <div class="min-w-0 md:col-span-4">
         <p class="kicker mb-4 text-accent-deep">Alcance</p>
         <h2 class="text-3xl font-bold tracking-[-0.02em] md:text-4xl">Qué incluye esta línea</h2>
       </div>
-      <div class="md:col-span-7 md:col-start-6">
+      <div class="min-w-0 md:col-span-7 md:col-start-6">
         <p class="text-base leading-7 text-muted-foreground md:text-lg md:leading-8">{{ scope() }}</p>
         <ul class="mt-8 grid gap-4 border-t border-border pt-8 sm:grid-cols-2">
           @for (item of deliverables(); track item) {
@@ -53,12 +53,12 @@
 
   <!-- ── Preguntas frecuentes ────────────────────────────── -->
   <section class="border-y border-border bg-secondary py-16 md:py-24">
-    <div class="wrap grid gap-12 md:grid-cols-12">
-      <div class="md:col-span-4">
+    <div class="wrap grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-12 md:gap-10 lg:gap-12">
+      <div class="min-w-0 md:col-span-4">
         <p class="kicker mb-4 text-accent-deep">Preguntas frecuentes</p>
         <h2 class="text-3xl font-bold tracking-[-0.02em] md:text-4xl">Para tomar decisiones</h2>
       </div>
-      <div class="grid content-start gap-0 border-t border-border md:col-span-7 md:col-start-6">
+      <div class="grid min-w-0 content-start gap-0 border-t border-border md:col-span-7 md:col-start-6">
         @for (item of faq(); track item.q; let i = $index) {
           <details class="group border-b border-border">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-base font-bold tracking-tight [&::-webkit-details-marker]:hidden">
@@ -81,7 +81,7 @@
             <p class="kicker mb-4 text-accent-deep">Proyectos relacionados</p>
             <h2 class="text-balance text-4xl font-bold tracking-[-0.02em] md:text-6xl">Obras que dan contexto</h2>
           </div>
-          <a routerLink="/proyectos" class="group inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-accent-deep transition-colors hover:text-foreground">
+          <a routerLink="/proyectos" class="group inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-accent-deep transition-colors hover:text-foreground">
             Ver todos
             <svg lucideArrowUpRight class="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </a>
@@ -97,12 +97,12 @@
 
   <!-- ── CTA ─────────────────────────────────────────────── -->
   <section class="bg-primary px-0 text-white">
-    <div class="wrap grid gap-10 py-20 md:grid-cols-12 md:items-end md:py-28">
-      <div class="md:col-span-8">
+    <div class="wrap grid grid-cols-[minmax(0,1fr)] gap-10 py-20 md:grid-cols-12 md:items-end md:py-28">
+      <div class="min-w-0 md:col-span-8">
         <p class="mb-5 text-[11px] font-bold uppercase tracking-[0.28em] text-accent">¿Hablamos de su proyecto?</p>
         <h2 class="text-balance text-4xl font-bold leading-[1.02] tracking-[-0.02em] md:text-6xl">Cotice {{ service.name }}</h2>
       </div>
-      <div class="flex flex-col gap-3 md:col-span-4 md:justify-self-end">
+      <div class="flex min-w-0 flex-col gap-3 md:col-span-4 md:justify-self-end">
         <a routerLink="/contacto" class="btn btn-accent w-full md:w-auto">
           Solicitar Cotización
           <svg lucideArrowUpRight class="h-4 w-4" />

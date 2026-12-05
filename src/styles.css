@@ -1,8 +1,6 @@
 @import 'tailwindcss';
 
-/* Detección automática de contenido deshabilitada en este entorno (ruta con espacios + OneDrive):
-   se indica la fuente de clases explícitamente (Tailwind v4, `@source`). */
-@source "./src";
+@source ".";
 
 /* ─────────────────────────────────────────────────────────────
    FUENTE: Archivo (variable 100–900) autoalojada en /fonts.
@@ -180,6 +178,14 @@
   --gutter: 1.25rem;
   --measure: 68ch;               /* ancho de lectura cómodo (~65–75 ch) */
 
+  /* Safe areas (iOS notch / Home Indicator). Con viewport-fit=cover el
+     navegador reporta los insets reales; sin él devuelven 0. Un único punto
+     de definición para todos los elementos fijos y sticky. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
   /* ── Radios y elevación ── */
   --radius: 0.125rem;            /* 2px */
   --elevation-1: 0 1px 2px 0 rgb(0 0 0 / 0.06);
@@ -240,6 +246,12 @@ body {
     text-decoration: inherit;
   }
 
+  @media (width < 64rem) {
+    a:not(.btn) {
+      padding-block: 0.25rem;
+    }
+  }
+
   /* Tolerancia a zoom de texto (WCAG 1.4.4/1.4.10): palabras o tokens largos
      (p. ej. emails, slugs, cifras) se parten SOLO cuando no caben en su línea,
      evitando desbordes horizontales al 150 % de tamaño de texto. */
@@ -275,6 +287,15 @@ body {
    badges y contenedores — idéntico en público y en el panel.
    ───────────────────────────────────────────────────────────── */
 @layer components {
+  /* Insets de seguridad para elementos fijos/sticky. Se suma al padding que
+     ya tenga el componente; en escritorio los insets son 0 y no hay cambio. */
+  .safe-area-inset {
+    padding-top: var(--safe-top);
+    padding-right: var(--safe-right);
+    padding-bottom: var(--safe-bottom);
+    padding-left: var(--safe-left);
+  }
+
   /* Contenedor editorial: ancho máximo + gutter central (tokens). */
   .wrap {
     width: 100%;
@@ -365,7 +386,7 @@ body {
 
   /* Variante pequeña (icono + texto corto, p. ej. tablas admin). */
   .btn-sm {
-    min-height: 2.25rem;
+    min-height: 2.75rem;
     padding: 0 0.875rem;
     font-size: 0.625rem;
   }
@@ -433,8 +454,9 @@ body {
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    white-space: nowrap;
+    max-width: 100%;
     line-height: 1.4;
+    overflow-wrap: anywhere;
   }
   .badge-ok {
     background: var(--success-soft);
@@ -806,6 +828,19 @@ body {
 }
 
 @layer components {
+  /* Filas de servicios del home: columna de texto flexible sin min-content
+     forzado. La variante md usa 12 columnas para conservar el diseño original. */
+  .service-preview-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  @media (width >= 48rem) {
+    .service-preview-row {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+  }
+
   /* Timeline vertical (Fase 08 §8.2): línea que se dibuja al hacer scroll.
      Móvil: línea a la izquierda, una columna. Escritorio: línea al centro,
      hitos alternados a izquierda/derecha. */
@@ -1002,5 +1037,33 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .scroll-progress {
     display: none;
+  }
+}
+
+@media (width <= 75rem) {
+  [class~="lg:grid-cols-12"][class~="gap-12"] {
+    column-gap: 48px;
+  }
+}
+
+@media (width >= 48rem) and (width <= 75rem) {
+  [class~="md:grid-cols-12"][class~="gap-10"],
+  [class~="md:grid-cols-12"][class~="sm:gap-10"],
+  [class~="md:grid-cols-12"][class~="md:gap-10"] {
+    column-gap: 40px;
+  }
+
+  [class~="md:grid-cols-12"][class~="md:gap-12"] {
+    column-gap: 48px;
+  }
+}
+
+@media (width >= 64rem) and (width <= 75rem) {
+  [class~="md:grid-cols-12"][class~="lg:gap-12"] {
+    column-gap: 48px;
+  }
+
+  [class~="md:grid-cols-12"][class~="lg:gap-14"] {
+    column-gap: 56px;
   }
 }
