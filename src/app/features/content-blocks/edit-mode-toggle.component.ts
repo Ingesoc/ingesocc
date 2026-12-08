@@ -17,9 +17,6 @@ export class EditModeToggleComponent {
   readonly editIcon = PENCIL_PATH;
   readonly closeIcon = CLOSE_PATH;
 
-  /** Solo visible para administradores (plan 7.2). */
-  readonly canEdit = this.editMode.canEdit;
-
   toggle(): void {
     this.editMode.toggle();
   }

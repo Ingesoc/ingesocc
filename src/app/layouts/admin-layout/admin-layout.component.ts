@@ -15,6 +15,7 @@ import {
   LucideX,
 } from '@lucide/angular';
 import { AuthService } from '../../features/auth/data-access/auth.service';
+import { EditModeService } from '../../features/content-blocks/edit-mode.service';
 
 /** Iconos por sección, usado por el sidebar y el menú móvil. */
 const ICONS = {
@@ -51,6 +52,7 @@ export class AdminLayoutComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
+  private readonly editMode = inject(EditModeService);
   private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
   private readonly mobileLinks = viewChildren<ElementRef<HTMLAnchorElement>>('mobileLink');
 
@@ -69,6 +71,9 @@ export class AdminLayoutComponent implements OnInit {
   readonly mobileMenuOpen = signal(false);
   /** Etiqueta de la sección activa (migaja en el topbar). */
   readonly sectionLabel = signal('Dashboard');
+
+  /** Modo edición in-place: solo se activa desde este panel. */
+  readonly isEditingSite = this.editMode.isEditing;
 
   constructor() {
     this.router.events
@@ -158,6 +163,13 @@ export class AdminLayoutComponent implements OnInit {
 
   closeMobileMenu(): void {
     this.mobileMenuOpen.set(false);
+  }
+
+  /** Activa el modo edición y lleva al sitio público para editar en contexto. */
+  editSite(): void {
+    this.closeMobileMenu();
+    this.editMode.enable();
+    void this.router.navigate(['/']);
   }
 
   logout(): void {

@@ -34,6 +34,12 @@ export class EditModeService {
     this.isEditingSignal.update((editing) => !editing);
   }
 
+  /** Activa el modo edición (solo admin). Punto de entrada desde el panel. */
+  enable(): void {
+    if (!this.canEdit()) return;
+    this.isEditingSignal.set(true);
+  }
+
   disable(): void {
     this.isEditingSignal.set(false);
   }
