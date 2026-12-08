@@ -14,6 +14,7 @@ import {
 import { IconMotionDirective } from '../../shared/icons';
 import { safeHref, toMailtoHref, toTelHref } from '../../core/url-utils';
 import { ContentBlocksService } from '../content-blocks/data-access/content-blocks.service';
+import { EditableTextComponent } from '../content-blocks/editable-text.component';
 import { ContactMessagesService } from './data-access/contact-messages.service';
 
 @Component({
@@ -30,6 +31,7 @@ import { ContactMessagesService } from './data-access/contact-messages.service';
     LucideExternalLink,
     LucideSend,
     IconMotionDirective,
+    EditableTextComponent,
   ],
   templateUrl: './contact.component.html',
 })

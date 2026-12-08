@@ -4,10 +4,10 @@
   <div class="wrap relative pb-16 pt-36 md:pb-24 md:pt-48">
     <p class="kicker mb-5 text-accent">Ingesocc S.A.S.</p>
     <h1 class="max-w-3xl text-balance [overflow-wrap:anywhere] text-5xl font-bold leading-[0.98] tracking-[-0.03em] md:text-7xl">
-      {{ heroTitle() }}
+      <app-editable-text page="about" sectionKey="hero.title" [fallback]="heroTitle()" />
     </h1>
     <p class="mt-6 max-w-xl text-base leading-7 text-white/70">
-      {{ heroSubtitle() }}
+      <app-editable-text page="about" sectionKey="hero.subtitle" [fallback]="heroSubtitle()" />
     </p>
   </div>
 </section>
@@ -19,9 +19,7 @@
       <div class="relative">
         <div class="absolute -left-4 -top-4 h-full w-full border border-accent/40"></div>
         <div class="media-zoom relative aspect-[4/5] w-full bg-secondary">
-          @if (historiaImage()) {
-          <img [src]="historiaImage()" alt="Nuestra historia" width="1600" height="1000" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover" />
-        }
+          <app-editable-image page="about" sectionKey="historia.image" [fill]="true" imageClass="object-cover" alt="Nuestra historia" />
         </div>
       </div>
     </div>
@@ -29,7 +27,7 @@
       <p class="kicker text-accent-deep mb-5">01 / Nuestra historia</p>
       <h2 class="text-balance text-4xl font-bold leading-[1.05] tracking-[-0.02em] md:text-5xl">El detalle hace la diferencia.</h2>
       <div class="mt-9 border-l-2 border-accent pl-6 text-base leading-8 text-muted-foreground md:text-lg">
-        {{ historiaText() }}
+        <app-editable-text page="about" sectionKey="historia.text" [fallback]="historiaText()" [multiline]="true" />
       </div>
     </div>
   </div>
@@ -51,8 +49,8 @@
             <span class="timeline-dot" aria-hidden="true"></span>
             <div class="timeline-card">
               <p class="text-[11px] font-bold tracking-[0.3em] text-accent-deep">Proyecto 0{{ i + 1 }}</p>
-              <p class="mt-3 text-5xl font-bold leading-none tracking-tight md:text-6xl">{{ item.year }}</p>
-              <h3 class="mt-3 text-lg font-bold tracking-tight">{{ item.title }}</h3>
+              <p class="mt-3 text-5xl font-bold leading-none tracking-tight md:text-6xl"><app-editable-text [page]="'about'" [sectionKey]="'timeline.' + item.key + '.year'" [fallback]="item.year" /></p>
+              <h3 class="mt-3 text-lg font-bold tracking-tight"><app-editable-text [page]="'about'" [sectionKey]="'timeline.' + item.key + '.title'" [fallback]="item.title" /></h3>
             </div>
           </li>
         }
@@ -75,21 +73,21 @@
           <svg lucideTarget appIconMotion="pop" iconTrigger="parent" aria-hidden="true" class="h-6 w-6" />
         </span>
         <p class="text-[11px] font-bold tracking-[0.3em] text-accent-deep">A · Misión</p>
-        <p class="text-base leading-8 text-muted-foreground">{{ mision() }}</p>
+        <p class="text-base leading-8 text-muted-foreground"><app-editable-text page="about" sectionKey="mision.text" [fallback]="mision()" [multiline]="true" /></p>
       </article>
       <article appReveal [revealIndex]="1" class="group panel flex flex-col gap-5 p-8">
         <span class="flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-accent-deep">
           <svg lucideEye appIconMotion="pop" iconTrigger="parent" aria-hidden="true" class="h-6 w-6" />
         </span>
         <p class="text-[11px] font-bold tracking-[0.3em] text-accent-deep">B · Visión</p>
-        <p class="text-base leading-8 text-muted-foreground">{{ vision() }}</p>
+        <p class="text-base leading-8 text-muted-foreground"><app-editable-text page="about" sectionKey="vision.text" [fallback]="vision()" [multiline]="true" /></p>
       </article>
       <article appReveal [revealIndex]="2" class="group panel flex flex-col gap-5 p-8">
         <span class="flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-accent-deep">
           <svg lucideShieldCheck appIconMotion="pop" iconTrigger="parent" aria-hidden="true" class="h-6 w-6" />
         </span>
         <p class="text-[11px] font-bold tracking-[0.3em] text-accent-deep">C · Valores</p>
-        <p class="text-base leading-8 text-muted-foreground">{{ valores() }}</p>
+        <p class="text-base leading-8 text-muted-foreground"><app-editable-text page="about" sectionKey="valores.text" [fallback]="valores()" [multiline]="true" /></p>
       </article>
     </div>
   </div>
@@ -194,7 +192,7 @@
         <article appReveal [revealIndex]="i" class="group">
           <div class="media-zoom relative aspect-square w-full bg-secondary">
             @if (member.photo) {
-              <img [src]="member.photo" [alt]="member.name" width="400" height="400" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover" />
+              <app-editable-image [page]="'about'" [sectionKey]="'equipo.' + member.key + '.photo'" [fill]="true" imageClass="object-cover" [alt]="member.name" />
             } @else {
               <span aria-hidden="true" class="absolute inset-0 flex items-center justify-center text-4xl font-bold tracking-[0.08em] text-accent-deep/40">
                 {{ member.initials }}
@@ -202,10 +200,10 @@
             }
           </div>
           <div class="mt-5 flex items-baseline justify-between gap-4">
-            <h3 class="text-lg font-bold tracking-tight">{{ member.name }}</h3>
+            <h3 class="text-lg font-bold tracking-tight"><app-editable-text [page]="'about'" [sectionKey]="'equipo.' + member.key + '.name'" [fallback]="member.name" /></h3>
             <span class="text-xs font-bold tracking-[0.2em] text-muted-foreground">0{{ i + 1 }}</span>
           </div>
-          <p class="mt-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-accent-deep">{{ member.role }}</p>
+          <p class="mt-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-accent-deep"><app-editable-text [page]="'about'" [sectionKey]="'equipo.' + member.key + '.role'" [fallback]="member.role" /></p>
         </article>
       }
     </div>

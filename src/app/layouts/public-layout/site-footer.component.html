@@ -65,22 +65,22 @@
           <li class="flex min-w-0 items-baseline gap-3 border-b border-white/10 pb-3">
             <span class="w-14 shrink-0 text-[10px] font-bold uppercase tracking-[0.2em] text-on-dark-muted">Email</span>
             @if (emailHref(); as href) {
-              <a [href]="href" class="block min-h-11 min-w-0 break-words text-sm text-white/75 transition-colors hover:text-accent">{{ email() }}</a>
+              <a [href]="href" class="block min-h-11 min-w-0 break-words text-sm text-white/75 transition-colors hover:text-accent"><app-editable-text page="contact" sectionKey="email" [fallback]="email()" /></a>
             } @else {
-              <span class="min-w-0 break-words text-sm text-white/75">{{ email() }}</span>
+              <span class="min-w-0 break-words text-sm text-white/75"><app-editable-text page="contact" sectionKey="email" [fallback]="email()" /></span>
             }
           </li>
           <li class="flex min-w-0 items-baseline gap-3 border-b border-white/10 pb-3">
             <span class="w-14 shrink-0 text-[10px] font-bold uppercase tracking-[0.2em] text-on-dark-muted">Teléfono</span>
             @if (phoneHref(); as href) {
-              <a [href]="href" class="block min-h-11 min-w-0 break-words text-sm text-white/75 transition-colors hover:text-accent">{{ phone() }}</a>
+              <a [href]="href" class="block min-h-11 min-w-0 break-words text-sm text-white/75 transition-colors hover:text-accent"><app-editable-text page="contact" sectionKey="phone" [fallback]="phone()" /></a>
             } @else {
-              <span class="min-w-0 break-words text-sm text-white/75">{{ phone() }}</span>
+              <span class="min-w-0 break-words text-sm text-white/75"><app-editable-text page="contact" sectionKey="phone" [fallback]="phone()" /></span>
             }
           </li>
           <li class="flex min-w-0 items-baseline gap-3">
             <span class="w-14 shrink-0 text-[10px] font-bold uppercase tracking-[0.2em] text-on-dark-muted">Ubicación</span>
-            <span class="min-w-0 break-words text-sm leading-6 text-white/75">{{ address() }}</span>
+            <span class="min-w-0 break-words text-sm leading-6 text-white/75"><app-editable-text page="contact" sectionKey="address" [fallback]="address()" /></span>
           </li>
         </ul>
       </div>

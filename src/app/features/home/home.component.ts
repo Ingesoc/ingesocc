@@ -3,6 +3,8 @@ import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LucideArrowUpRight, LucideChevronDown, LucideMessageCircle, LucideStar } from '@lucide/angular';
 import { ContentBlocksService } from '../content-blocks/data-access/content-blocks.service';
+import { EditableTextComponent } from '../content-blocks/editable-text.component';
+import { EditableImageComponent } from '../content-blocks/editable-image.component';
 import { ProjectsService } from '../projects/data-access/projects.service';
 import { ServicesService } from '../services/data-access/services.service';
 import { TestimonialsService } from '../testimonials/data-access/testimonials.service';
@@ -52,7 +54,7 @@ const BLOCK_B = ['md:col-span-4 md:row-span-2', 'md:col-span-4 md:row-span-2', '
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, LucideArrowUpRight, LucideChevronDown, LucideMessageCircle, LucideStar, ProjectCardComponent, CounterDirective, IconMotionDirective, RevealDirective],
+  imports: [RouterLink, LucideArrowUpRight, LucideChevronDown, LucideMessageCircle, LucideStar, ProjectCardComponent, CounterDirective, IconMotionDirective, RevealDirective, EditableTextComponent, EditableImageComponent],
   templateUrl: './home.component.html',
 })
 export class HomeComponent {

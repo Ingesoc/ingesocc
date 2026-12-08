@@ -32,7 +32,7 @@
         routerLink="/contacto"
         class="btn btn-outline btn-sm ml-1 border-white/40 text-white"
       >
-        {{ ctaLabel() }}
+        <app-editable-text page="global" sectionKey="cta_label" [fallback]="ctaLabel()" />
         <svg lucideArrowUpRight class="h-3.5 w-3.5" />
       </a>
     </nav>
@@ -74,7 +74,7 @@
       </div>
       <div class="wrap mt-auto pt-6 pb-[calc(3rem+var(--safe-bottom))]">
         <a routerLink="/contacto" (click)="toggleMenu()" class="btn btn-accent min-h-12 w-full">
-          {{ ctaLabel() }}
+          <app-editable-text page="global" sectionKey="cta_label" [fallback]="ctaLabel()" />
           <svg lucideArrowUpRight class="h-4 w-4" />
         </a>
         <p class="mt-6 text-center text-[10px] uppercase tracking-[0.3em] text-white/70">Ingesocc S.A.S.</p>

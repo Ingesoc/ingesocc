@@ -5,6 +5,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { filter } from 'rxjs';
 import { LucideArrowUpRight } from '@lucide/angular';
 import { ContentBlocksService } from '../../features/content-blocks/data-access/content-blocks.service';
+import { EditableTextComponent } from '../../features/content-blocks/editable-text.component';
 import { MorphIconComponent, CLOSE_PATH, MENU_PATH } from '../../core/morph-icon.component';
 
 /** Navegación única del sitio, 100% en español. */
@@ -19,7 +20,7 @@ const NAV_ITEMS = [
 @Component({
   selector: 'app-site-header',
   standalone: true,
-  imports: [NgClass, RouterLink, RouterLinkActive, LucideArrowUpRight, MorphIconComponent],
+  imports: [NgClass, RouterLink, RouterLinkActive, LucideArrowUpRight, MorphIconComponent, EditableTextComponent],
   templateUrl: './site-header.component.html',
 })
 export class SiteHeaderComponent {

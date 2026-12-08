@@ -4,6 +4,8 @@ import { LucideArrowUpRight, LucideEye, LucideMessageCircle, LucideShieldCheck, 
 import { LightboxComponent } from '../../shared/components/lightbox.component';
 import { IconMotionDirective, LineDrawDirective, RevealDirective } from '../../shared/icons';
 import { ContentBlocksService } from '../content-blocks/data-access/content-blocks.service';
+import { EditableTextComponent } from '../content-blocks/editable-text.component';
+import { EditableImageComponent } from '../content-blocks/editable-image.component';
 import { CLOUDINARY_TRANSFORMS, withCloudinaryTransform } from '../../core/cloudinary-urls';
 import { CONTACT } from '../../core/site-config';
 import { safeHref } from '../../core/url-utils';
@@ -36,6 +38,8 @@ const CERT_KEYS = ['item1', 'item2', 'item3', 'item4'] as const;
     IconMotionDirective,
     LineDrawDirective,
     RevealDirective,
+    EditableTextComponent,
+    EditableImageComponent,
   ],
   templateUrl: './about.component.html',
 })
