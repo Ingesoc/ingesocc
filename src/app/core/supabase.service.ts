@@ -3,6 +3,37 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../../environments/environment';
 
 /**
+ * Una única instancia del cliente supabase-js para toda la vida de la página.
+ *
+ * `createClient` registra un `GoTrueClient` por llamada; instanciarlo varias veces
+ * (p. ej. un `SupabaseService` por `TestBed`, o futuros contextos) dispara el aviso
+ * «Multiple GoTrueClient instances detected». Cachear la promesa a nivel de módulo
+ * garantiza un solo cliente y, por tanto, una sola sesión/refresh compartida.
+ * Si la creación falla se descarta la promesa para permitir reintentos.
+ */
+let sharedClientPromise: Promise<SupabaseClient> | null = null;
+
+function getSharedClient(): Promise<SupabaseClient> {
+  if (!sharedClientPromise) {
+    sharedClientPromise = import('@supabase/supabase-js')
+      .then(({ createClient }) =>
+        createClient(environment.supabaseUrl, environment.supabaseAnonKey, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+          },
+        }),
+      )
+      .catch((error: unknown) => {
+        sharedClientPromise = null;
+        throw error;
+      });
+  }
+  return sharedClientPromise;
+}
+
+/**
  * Wrapper único del cliente supabase-js (plan, sección 5 — core/supabase.service.ts).
  *
  * App Angular CSR: se usa `@supabase/supabase-js` directamente (no `@supabase/ssr`,
@@ -22,14 +53,7 @@ export class SupabaseService {
   readonly clientPromise: Promise<SupabaseClient> = this.initialize();
 
   private async initialize(): Promise<SupabaseClient> {
-    const { createClient } = await import('@supabase/supabase-js');
-    const client = createClient(environment.supabaseUrl, environment.supabaseAnonKey, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true,
-      },
-    });
+    const client = await getSharedClient();
     this.clientInstance = client;
     return client;
   }

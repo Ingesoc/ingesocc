@@ -23,19 +23,31 @@ export class CounterDirective implements AfterViewInit, OnDestroy {
   private af = 0;
   private prefersReduced = true;
   private observer?: IntersectionObserver;
+  private motionQuery: MediaQueryList | null = null;
+  private endValue = 0;
+  private renderValue: (val: number) => void = () => undefined;
+  private readonly onMotionPreferenceChange = (event: MediaQueryListEvent): void => {
+    if (!event.matches) return;
+    this.prefersReduced = true;
+    this.finish();
+  };
 
   ngAfterViewInit(): void {
-    if (typeof window !== 'undefined' && 'matchMedia' in window) {
-      this.prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      this.prefersReduced = this.motionQuery.matches;
+      this.motionQuery.addEventListener?.('change', this.onMotionPreferenceChange);
     }
 
     const nativeEl = this.el.nativeElement;
     const end = Math.max(0, this.appCounter());
     const duration = Math.max(300, this.counterDuration());
+    this.endValue = end;
 
     const render = (val: number) => {
       nativeEl.textContent = `${this.counterPrefix()}${this.format(val)}${this.counterSuffix()}`;
     };
+    this.renderValue = render;
 
     // Reduced-motion (o entorno sin observer): mostrar el valor final de inmediato.
     if (this.prefersReduced || typeof IntersectionObserver === 'undefined') {
@@ -73,6 +85,16 @@ export class CounterDirective implements AfterViewInit, OnDestroy {
     this.observer.observe(nativeEl);
   }
 
+  private finish(): void {
+    if (this.af) {
+      cancelAnimationFrame(this.af);
+      this.af = 0;
+    }
+    this.observer?.disconnect();
+    this.observer = undefined;
+    this.renderValue(this.endValue);
+  }
+
   private format(n: number): string {
     try {
       return new Intl.NumberFormat('es-CO').format(n);
@@ -85,5 +107,7 @@ export class CounterDirective implements AfterViewInit, OnDestroy {
     if (this.af) cancelAnimationFrame(this.af);
     this.observer?.disconnect();
     this.observer = undefined;
+    this.motionQuery?.removeEventListener?.('change', this.onMotionPreferenceChange);
+    this.motionQuery = null;
   }
 }

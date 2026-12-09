@@ -54,12 +54,17 @@ export class SiteHeaderComponent {
       .pipe(filter((event) => event instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.menuOpen.set(false));
 
-    // Bloquea el scroll del documento mientras el menú móvil está abierto (WCAG 2.4.11).
+    // Bloquea el scroll del documento mientras el menú móvil está abierto
+    // (WCAG 2.4.11) y marca el body para ocultar la barra de acciones fija:
+    // ambos tienen z-40, y la barra taparía el overlay y su CTA inferior.
     effect((onCleanup) => {
       if (typeof document === 'undefined') return;
-      document.body.style.overflow = this.menuOpen() ? 'hidden' : '';
+      const open = this.menuOpen();
+      document.body.style.overflow = open ? 'hidden' : '';
+      document.body.classList.toggle('mobile-menu-open', open);
       onCleanup(() => {
         document.body.style.overflow = '';
+        document.body.classList.remove('mobile-menu-open');
       });
     });
 

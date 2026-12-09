@@ -18,17 +18,24 @@ import { AfterViewInit, Directive, ElementRef, inject, OnDestroy } from '@angula
 export class LineDrawDirective implements AfterViewInit, OnDestroy {
   private readonly el = inject(ElementRef<HTMLElement>);
   private observer: IntersectionObserver | null = null;
+  private motionQuery: MediaQueryList | null = null;
+  private readonly onMotionPreferenceChange = (event: MediaQueryListEvent): void => {
+    if (event.matches) {
+      this.drawFully();
+    }
+  };
 
   ngAfterViewInit(): void {
     const nativeEl = this.el.nativeElement;
     nativeEl.classList.add('line-draw');
 
-    const reduced =
-      typeof window !== 'undefined' &&
-      'matchMedia' in window &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      nativeEl.classList.add('line-drawn');
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      this.motionQuery.addEventListener?.('change', this.onMotionPreferenceChange);
+    }
+
+    if (this.motionQuery?.matches) {
+      this.drawFully();
       return;
     }
 
@@ -38,7 +45,7 @@ export class LineDrawDirective implements AfterViewInit, OnDestroy {
     }
 
     if (typeof IntersectionObserver === 'undefined') {
-      nativeEl.classList.add('line-drawn');
+      this.drawFully();
       return;
     }
 
@@ -46,8 +53,7 @@ export class LineDrawDirective implements AfterViewInit, OnDestroy {
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            nativeEl.classList.add('line-drawn');
-            this.cleanup();
+            this.drawFully();
             break;
           }
         }
@@ -57,6 +63,11 @@ export class LineDrawDirective implements AfterViewInit, OnDestroy {
     this.observer.observe(nativeEl);
   }
 
+  private drawFully(): void {
+    this.cleanup();
+    this.el.nativeElement.classList.add('line-drawn');
+  }
+
   private cleanup(): void {
     this.observer?.disconnect();
     this.observer = null;
@@ -64,5 +75,7 @@ export class LineDrawDirective implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.cleanup();
+    this.motionQuery?.removeEventListener?.('change', this.onMotionPreferenceChange);
+    this.motionQuery = null;
   }
 }

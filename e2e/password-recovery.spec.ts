@@ -23,6 +23,33 @@ import { baseURL } from './helpers';
  * como arranque frío del navegador contra el dev server recién levantado), se
  * reintenta con una navegación directa a la ruta.
  */
+/**
+ * Sustituye el endpoint real de Supabase Auth. En CI no hay Supabase local
+ * levantado, así que `resetPasswordForEmail` fallaba por red y la UI mostraba
+ * el estado de error en vez de la confirmación genérica. Devolver 200 vacío
+ * desacopla la prueba del servicio externo sin cambiar lo que valida: el flujo
+ * de UI y el `redirect_to` que construye el cliente.
+ */
+async function stubRecoverEndpoint(page: Page): Promise<void> {
+  const corsHeaders = {
+    'access-control-allow-origin': '*',
+    'access-control-allow-methods': 'POST, OPTIONS',
+    'access-control-allow-headers': '*',
+  };
+
+  await page.route('**/auth/v1/recover**', async (route) => {
+    if (route.request().method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, headers: corsHeaders });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      headers: { ...corsHeaders, 'content-type': 'application/json' },
+      body: '{}',
+    });
+  });
+}
+
 async function goToRecoveryFromLogin(page: Page): Promise<void> {
   await page.goto('/admin/login');
   await page.getByRole('link', { name: '¿Olvidaste tu contraseña?' }).click();
@@ -36,6 +63,10 @@ async function goToRecoveryFromLogin(page: Page): Promise<void> {
 }
 
 test.describe('Recuperación de contraseña (CU-18)', () => {
+  test.beforeEach(async ({ page }) => {
+    await stubRecoverEndpoint(page);
+  });
+
   test('el login enlaza a /admin/recuperar y la solicitud muestra la confirmación genérica', async ({ page }) => {
     await goToRecoveryFromLogin(page);
 

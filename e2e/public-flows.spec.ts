@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { navigateTo } from './helpers';
+
 /**
  * E2E públicos (solo lectura, sin credenciales): Home → Proyectos → Detalle,
  * navegación del sitio, ruta inexistente y SEO básico por ruta.
@@ -8,6 +9,28 @@ import { navigateTo } from './helpers';
  * usa el helper `navigateTo`, que elige el nav de desktop o el menú móvil
  * según el viewport del proyecto.
  */
+
+/**
+ * Espera a que el listado de proyectos termine de renderizar su primer estado
+ * (tarjetas del seed/DB o el estado vacío). Evita leer `count()` antes de que
+ * Angular pinte la ruta, que producía falsos "sin proyectos" en CI.
+ */
+async function waitForProjectsRendered(page: Page): Promise<void> {
+  const cards = page.locator('a[href^="/proyectos/"]');
+  const emptyState = page.getByText(/No hay proyectos publicados|Todavía no hay proyectos/);
+
+  await expect
+    .poll(
+      async () => {
+        if ((await cards.count()) > 0) return 'cards';
+        if (await emptyState.isVisible().catch(() => false)) return 'empty';
+        return 'pending';
+      },
+      { message: 'El listado de proyectos debe terminar de renderizar' },
+    )
+    .not.toBe('pending');
+}
+
 test.describe('Sitio público', () => {
   test('Home carga con navegación, hero y footer', async ({ page }) => {
     await page.goto('/');
@@ -50,11 +73,12 @@ test.describe('Sitio público', () => {
     await page.goto('/proyectos');
 
     // El listado puede venir de DB (con o sin proyectos) o del seed estático.
-    // La tarjeta enlaza a /proyectos/:slug.
-    const cards = page.locator('a[href^="/proyectos/"]');
-    const count = await cards.count();
+    // La tarjeta enlaza a /proyectos/:slug. Se espera al primer render para no
+    // leer el DOM vacío mientras Angular todavía no ha pintado la ruta.
+    await waitForProjectsRendered(page);
 
-    if (count === 0) {
+    const cards = page.locator('a[href^="/proyectos/"]');
+    if ((await cards.count()) === 0) {
       await expect(page.getByText(/No hay proyectos publicados|Todavía no hay proyectos/)).toBeVisible();
       return;
     }
@@ -79,6 +103,7 @@ test.describe('Sitio público', () => {
   // el seed estático siempre lo trae — así el test solo corre si es visible.
   test('La Holanda: listado → detalle → CTA al sitio oficial', async ({ page }) => {
     await page.goto('/proyectos');
+    await waitForProjectsRendered(page);
     const card = page.locator('a', { has: page.locator('h2', { hasText: 'La Holanda' }) });
     if ((await card.count()) === 0) {
       test.skip(true, 'La Holanda no está publicada en este entorno (seed/DB sin el proyecto).');
@@ -183,6 +208,7 @@ test.describe('Sitio público', () => {
       'aria-pressed',
       'true',
     );
+    await waitForProjectsRendered(page);
     const cardsAfter = await page.locator('a[href^="/proyectos/"]').count();
     expect(cardsAfter).toBe(cardsBefore);
 

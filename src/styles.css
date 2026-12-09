@@ -1079,3 +1079,9 @@ body {
     column-gap: 56px;
   }
 }
+
+/* El menú móvil ocupa la pantalla completa: oculta la barra de acciones fija
+   para que no quede por encima del overlay ni tape su CTA inferior. */
+body.mobile-menu-open app-mobile-action-bar {
+  display: none;
+}
