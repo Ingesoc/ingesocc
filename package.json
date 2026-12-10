@@ -41,7 +41,7 @@
     "@playwright/test": "^1.62.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/jasmine": "~5.1.0",
-    "@types/node": "^26.6.3",
+    "@types/node": "^26.6.11",
     "angular-eslint": "^20.7.0",
     "chrome-launcher": "^1.2.1",
     "eslint": "^9.39.5",
