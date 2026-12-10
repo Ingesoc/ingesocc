@@ -13,9 +13,11 @@ import {
   type CloudinarySignature,
   type CloudinaryUploadResponse,
   type MediaFolder,
+  type MediaResourceType,
   type MediaUploadResult,
 } from './cloudinary.model';
 import { MAX_IMAGE_BYTES, validateImageFile } from './image-utils';
+import { MAX_VIDEO_BYTES, validateVideoFile } from './video-utils';
 
 /** Endpoints de Vercel (mismo origen; en local los sirve `vercel dev`). */
 const SIGNATURE_ENDPOINT = '/api/cloudinary/signature';
@@ -98,7 +100,7 @@ export class CloudinaryService {
 
     let signature: CloudinarySignature;
     try {
-      signature = await this.requestSignature(folder, entityId);
+      signature = await this.requestSignature(folder, entityId, 'image');
     } catch (error) {
       if (error instanceof MediaApiError && error.unavailable) {
         return this.degradeToLegacyStorage(error, file, folder, entityId);
@@ -107,7 +109,47 @@ export class CloudinaryService {
     }
 
     try {
-      return await this.postSignedUpload(file, signature);
+      return await this.postSignedUpload(file, signature, 'image');
+    } catch (error) {
+      if (error instanceof MediaApiError && error.unavailable) {
+        return this.degradeToLegacyStorage(error, file, folder, entityId);
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Sube un video (MP4/WebM) y devuelve la `secure_url` a persistir. Si
+   * Cloudinary no está configurado, cae al bucket legacy de la carpeta (la
+   * subida de video usa el mismo Storage de respaldo que las imágenes).
+   */
+  async uploadVideo(
+    file: File,
+    folder: MediaFolder,
+    entityId?: string,
+    maxBytes: number = MAX_VIDEO_BYTES,
+  ): Promise<MediaUploadResult> {
+    const invalid = validateVideoFile(file, maxBytes);
+    if (invalid) {
+      throw new MediaApiError(invalid, false);
+    }
+
+    if (this.cloudinaryUnavailable) {
+      return this.uploadToLegacyStorage(file, folder, entityId);
+    }
+
+    let signature: CloudinarySignature;
+    try {
+      signature = await this.requestSignature(folder, entityId, 'video');
+    } catch (error) {
+      if (error instanceof MediaApiError && error.unavailable) {
+        return this.degradeToLegacyStorage(error, file, folder, entityId);
+      }
+      throw error;
+    }
+
+    try {
+      return await this.postSignedUpload(file, signature, 'video');
     } catch (error) {
       if (error instanceof MediaApiError && error.unavailable) {
         return this.degradeToLegacyStorage(error, file, folder, entityId);
@@ -191,8 +233,12 @@ export class CloudinaryService {
     return token;
   }
 
-  private async requestSignature(folder: MediaFolder, entityId?: string): Promise<CloudinarySignature> {
-    const response = await this.callApi(SIGNATURE_ENDPOINT, { folder, entityId });
+  private async requestSignature(
+    folder: MediaFolder,
+    entityId: string | undefined,
+    resourceType: MediaResourceType,
+  ): Promise<CloudinarySignature> {
+    const response = await this.callApi(SIGNATURE_ENDPOINT, { folder, entityId, resourceType });
     return response as CloudinarySignature;
   }
 
@@ -203,6 +249,7 @@ export class CloudinaryService {
   private async postSignedUpload(
     file: File,
     signature: CloudinarySignature,
+    resourceType: MediaResourceType,
   ): Promise<MediaUploadResult> {
     const form = new FormData();
     form.append('file', file, file.name);
@@ -215,7 +262,7 @@ export class CloudinaryService {
     let response: Response;
     try {
       response = await fetch(
-        `https://api.cloudinary.com/v1_1/${encodeURIComponent(signature.cloudName)}/image/upload`,
+        `https://api.cloudinary.com/v1_1/${encodeURIComponent(signature.cloudName)}/${resourceType}/upload`,
         { method: 'POST', body: form },
       );
     } catch {
@@ -270,7 +317,8 @@ export class CloudinaryService {
       console.warn(`[cloudinary] no se pudo deducir el public_id de "${url}"; se omite el borrado`);
       return;
     }
-    await this.callApi(DESTROY_ENDPOINT, { publicId });
+    const resourceType: MediaResourceType = /\/video\/upload\//.test(url) ? 'video' : 'image';
+    await this.callApi(DESTROY_ENDPOINT, { publicId, resourceType });
   }
 
   private async safeDestroy(url: string): Promise<void> {

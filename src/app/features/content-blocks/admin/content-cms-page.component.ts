@@ -5,6 +5,7 @@ import {
   CONTENT_PAGES,
   blockDescription,
   blockLabel,
+  compareBlocks,
   sectionGroupLabel,
 } from '../data-access/content-blocks.catalog';
 import { MAX_CMS_IMAGE_BYTES, validateImageFile } from '../../../core/image-utils';
@@ -200,7 +201,7 @@ export class ContentCmsPageComponent implements OnInit {
     const views: BlockView[] = [];
     for (const page of this.pages.map((p) => p.key)) {
       const pageBlocks = byPage[page] ?? {};
-      for (const sectionKey of Object.keys(pageBlocks).sort()) {
+      for (const sectionKey of Object.keys(pageBlocks).sort((a, b) => compareBlocks(page, a, b))) {
         const block = pageBlocks[sectionKey];
         views.push({
           page,

@@ -32,6 +32,13 @@ function makeFile(name = 'obra.jpg', type = 'image/jpeg', size = 1024): File {
   return file;
 }
 
+function makeVideoFile(name = 'obra.mp4', type = 'video/mp4', size = 1024): File {
+  return makeFile(name, type, size);
+}
+
+const VIDEO_URL =
+  'https://res.cloudinary.com/ingesocc/video/upload/v1699999999/ingesocc/operations/abc/clip.mp4';
+
 describe('CloudinaryService', () => {
   let service: CloudinaryService;
   let legacy: { upload: jasmine.Spy; remove: jasmine.Spy; bucketFor: jasmine.Spy; legacyPath: jasmine.Spy };
@@ -138,6 +145,39 @@ describe('CloudinaryService', () => {
     expect(form.get('timestamp')).toBe('1699999999');
     expect(form.get('folder')).toBe('ingesocc/projects/abc');
     expect(form.get('public_id')).toBe('9f1e-uuid');
+  });
+
+  it('sube videos pidiendo firma y endpoint de tipo video', async () => {
+    mockFetch((url) =>
+      url.includes('/api/')
+        ? jsonResponse(signatureBody)
+        : jsonResponse({ secure_url: VIDEO_URL, public_id: 'ingesocc/operations/abc/clip' }),
+    );
+
+    const result = await service.uploadVideo(makeVideoFile(), 'operations', 'abc');
+
+    expect(result.reference).toBe(VIDEO_URL);
+    const signatureCall = fetchCalls.find((call) => call.url.includes('/api/cloudinary/signature'));
+    expect(JSON.parse(signatureCall!.init!.body as string)).toEqual({
+      folder: 'operations',
+      entityId: 'abc',
+      resourceType: 'video',
+    });
+    expect(
+      fetchCalls.some((call) => call.url === 'https://api.cloudinary.com/v1_1/ingesocc/video/upload'),
+    ).toBe(true);
+  });
+
+  it('rechaza videos con formato o tamaño no permitidos', async () => {
+    mockFetch(() => jsonResponse(signatureBody));
+
+    await expectAsync(
+      service.uploadVideo(makeVideoFile('clip.avi', 'video/x-msvideo'), 'operations', 'abc'),
+    ).toBeRejectedWithError(/formato|video/i);
+    await expectAsync(
+      service.uploadVideo(makeVideoFile('clip.mp4', 'video/mp4', 60 * 1024 * 1024), 'operations', 'abc'),
+    ).toBeRejectedWithError(/tamaño/i);
+    expect(fetchCalls).toHaveSize(0);
   });
 
   it('manda el JWT de Supabase en la llamada a la firma', async () => {
@@ -279,6 +319,22 @@ describe('CloudinaryService', () => {
       expect(call.url).toContain('/api/cloudinary/destroy');
       expect(JSON.parse(call.init!.body as string)).toEqual({
         publicId: 'ingesocc/projects/abc/9f1e-uuid',
+        resourceType: 'image',
+      });
+    });
+
+    it('detecta y elimina un video por su resourceType', async () => {
+      mockFetch(() => jsonResponse({ ok: true }));
+
+      await service.deleteImage(
+        'https://res.cloudinary.com/ingesocc/video/upload/v1699999999/ingesocc/operations/abc/clip.mp4',
+        'operations',
+      );
+
+      expect(fetchCalls).toHaveSize(1);
+      expect(JSON.parse(fetchCalls[0].init!.body as string)).toEqual({
+        publicId: 'ingesocc/operations/abc/clip',
+        resourceType: 'video',
       });
     });
 

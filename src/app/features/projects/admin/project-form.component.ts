@@ -87,6 +87,9 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
   });
 
   readonly selectedCategoryIds = signal<string[]>([]);
+  readonly newCategoryName = signal('');
+  readonly creatingCategory = signal(false);
+  readonly categoryError = signal('');
   readonly imageSlots = signal<ImageSlot[]>([]);
 
   readonly loading = signal(true);
@@ -184,6 +187,26 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
     this.selectedCategoryIds.update((ids) =>
       ids.includes(categoryId) ? ids.filter((id) => id !== categoryId) : [...ids, categoryId],
     );
+  }
+
+  /** Crea la categoría desde el formulario y la deja seleccionada. */
+  async createCategoryAndSelect(): Promise<void> {
+    if (this.creatingCategory()) return;
+    this.creatingCategory.set(true);
+    this.categoryError.set('');
+    try {
+      const category = await this.projects.createCategory(this.newCategoryName());
+      this.selectedCategoryIds.update((ids) =>
+        ids.includes(category.id) ? ids : [...ids, category.id],
+      );
+      this.newCategoryName.set('');
+    } catch (err) {
+      this.categoryError.set(
+        err instanceof Error ? err.message : 'No se pudo crear la categoría.',
+      );
+    } finally {
+      this.creatingCategory.set(false);
+    }
   }
 
   /** Grupos de cifras editables del caso de estudio. */

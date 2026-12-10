@@ -3,6 +3,7 @@ import {
   cloudinaryEndpoint,
   cloudinarySignature,
   isAllowedPublicId,
+  normalizeResourceType,
   readCloudinaryConfig,
 } from '../_lib/cloudinary';
 import {
@@ -22,7 +23,7 @@ import {
  * con la API de Cloudinary para borrar: pide la firma aquí y esta función
  * ejecuta la llamada autenticada, con el API secret siempre en el servidor.
  *
- * Body: `{ publicId: 'ingesocc/projects/<uuid>/<uuid>' }`
+ * Body: `{ publicId: 'ingesocc/projects/<uuid>/<uuid>', resourceType?: 'image'|'video' }`
  *
  * El `publicId` se valida contra el patrón del árbol de carpetas: un usuario
  * admin no puede borrar un asset ajeno al sitio ni salirse de `ingesocc/`.
@@ -45,6 +46,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     return;
   }
 
+  const resourceType = normalizeResourceType(body['resourceType']);
+  if (!resourceType) {
+    fail(res, 400, 'invalid_request', 'El tipo de archivo no es válido.');
+    return;
+  }
+
   let config;
   try {
     config = readCloudinaryConfig();
@@ -58,7 +65,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
   const signature = cloudinarySignature({ public_id: publicId, timestamp }, config.apiSecret);
 
   try {
-    const response = await fetch(cloudinaryEndpoint(config.cloudName, 'image') + '/destroy', {
+    const response = await fetch(cloudinaryEndpoint(config.cloudName, resourceType) + '/destroy', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ public_id: publicId, timestamp, signature }),
@@ -70,7 +77,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
         `[api/cloudinary/destroy] Cloudinary respondió ${response.status}:`,
         await response.text().catch(() => ''),
       );
-      fail(res, 502, 'upstream_error', 'No se pudo eliminar la imagen. Intenta de nuevo.');
+      fail(res, 502, 'upstream_error', 'No se pudo eliminar el archivo. Intenta de nuevo.');
       return;
     }
 

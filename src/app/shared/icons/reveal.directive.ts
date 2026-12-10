@@ -114,6 +114,16 @@ export class RevealDirective implements OnInit, AfterViewInit, OnDestroy {
       }
     };
 
+    // Los elementos creados por un filtro pueden quedar por encima del
+    // viewport (el scroll se recorta al reducir el listado): si esperáramos al
+    // IntersectionObserver quedarían invisibles para siempre.
+    const rect = nativeEl.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top < window.innerHeight) {
+      requestAnimationFrame(show);
+      this.cleanupUnobserve = () => this.observer.unobserve(nativeEl);
+      return;
+    }
+
     this.observer.observe(nativeEl, () => {
       requestAnimationFrame(show);
       if (this.revealOnce()) {

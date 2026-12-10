@@ -1,5 +1,15 @@
 <!-- ── HERO ─────────────────────────────────────────────── -->
 <section class="relative overflow-hidden bg-primary text-white">
+  <app-editable-image
+    page="about"
+    sectionKey="hero.background_image"
+    [fallback]="heroBackground()"
+    [fill]="true"
+    [priority]="true"
+    imageClass="object-cover opacity-25"
+    alt="Equipo Ingesocc en obra"
+  />
+  <div class="absolute inset-0 bg-gradient-to-r from-primary via-primary/85 to-primary/55"></div>
   <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_20%,rgba(242,86,35,0.14),transparent_55%)]"></div>
   <div class="wrap relative pb-16 pt-36 md:pb-24 md:pt-48">
     <p class="kicker mb-5 text-accent">Ingesocc S.A.S.</p>
@@ -105,7 +115,7 @@
       <div class="mb-14 last:mb-0">
         <p class="text-[11px] font-bold uppercase tracking-[0.3em] text-accent-deep">{{ grupo.letter }} · {{ grupo.label }}</p>
         <div class="mt-6 grid auto-rows-[140px] grid-cols-2 gap-3 sm:auto-rows-[220px] sm:grid-cols-2 md:grid-cols-3">
-          @for (media of grupo.media; track media.src) {
+          @for (media of grupo.media; track media.id) {
             @if (media.type === 'image') {
               <button
                 type="button"

@@ -54,6 +54,12 @@ describe('cloudinary-urls', () => {
       expect(cloudinaryPublicIdFromUrl(url)).toBe('ingesocc/content/uuid');
     });
 
+    it('extrae el public_id de un video de Cloudinary', () => {
+      const url =
+        'https://res.cloudinary.com/ingesocc/video/upload/v1699999999/ingesocc/operations/abc/clip.mp4';
+      expect(cloudinaryPublicIdFromUrl(url)).toBe('ingesocc/operations/abc/clip');
+    });
+
     it('ignora las transformaciones que ya venían en la URL', () => {
       const url =
         'https://res.cloudinary.com/ingesocc/image/upload/c_fill,w_960,h_720,q_auto/v123/ingesocc/services/s/uuid.webp';
@@ -91,6 +97,15 @@ describe('cloudinary-urls', () => {
           'c_fill,g_auto,w_1600,h_1000,q_auto,f_auto/v1699999999/ingesocc/content/uuid.jpg',
       );
       expect(result).not.toContain('c_scale');
+    });
+
+    it('inserta la transformación en la ruta de video sin romperla', () => {
+      const video =
+        'https://res.cloudinary.com/ingesocc/video/upload/v1699999999/ingesocc/operations/abc/clip.mp4';
+      expect(withCloudinaryTransform(video, CLOUDINARY_TRANSFORMS.cover)).toBe(
+        'https://res.cloudinary.com/ingesocc/video/upload/' +
+          'c_fill,g_auto,w_960,h_720,q_auto,f_auto/v1699999999/ingesocc/operations/abc/clip.mp4',
+      );
     });
 
     it('devuelve intactas las imágenes legacy (compatibilidad)', () => {

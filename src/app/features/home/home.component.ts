@@ -8,9 +8,10 @@ import { EditableImageComponent } from '../content-blocks/editable-image.compone
 import { ProjectsService } from '../projects/data-access/projects.service';
 import { ServicesService } from '../services/data-access/services.service';
 import { TestimonialsService } from '../testimonials/data-access/testimonials.service';
+import { SectorsService } from '../sectors/data-access/sectors.service';
+import { OperationsService } from '../operations/data-access/operations.service';
 import { ProjectCardComponent } from '../projects/public/project-card.component';
 import { CounterDirective, IconMotionDirective, RevealDirective } from '../../shared/icons';
-import { OPERACIONES } from '../about/operaciones.data';
 import { CONTACT } from '../../core/site-config';
 import { CLOUDINARY_TRANSFORMS, withCloudinaryTransform } from '../../core/cloudinary-urls';
 import { safeHref } from '../../core/url-utils';
@@ -62,7 +63,12 @@ export class HomeComponent {
   private readonly projects = inject(ProjectsService);
   private readonly services = inject(ServicesService);
   private readonly testimonials = inject(TestimonialsService);
+  private readonly sectorsService = inject(SectorsService);
+  private readonly operations = inject(OperationsService);
   private readonly document = inject(DOCUMENT);
+
+  /** Sectores publicados que se listan bajo la cifra del Home. */
+  readonly sectors = this.sectorsService.published;
 
   readonly heroTitle = computed(() =>
     this.blocks.text('home', 'hero.title', 'Ingeniería estructural de alta precisión. Proyectos que perduran.'),
@@ -149,15 +155,19 @@ export class HomeComponent {
 
   readonly processSteps = PROCESS_STEPS;
 
+  /** Desplaza a la banda de estadísticas sin recargar ni cambiar la URL. */
+  scrollToStats(event: Event): void {
+    event.preventDefault();
+    this.document.getElementById('stats')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   /** Primeras imágenes reales de obra para la preview de Operaciones (q_auto/f_auto). */
   readonly operacionesPreview = computed(() =>
-    OPERACIONES.flatMap((group) => group.media)
-      .filter((media) => media.type === 'image')
-      .slice(0, 4)
-      .map((media) => ({
-        src: withCloudinaryTransform(media.src, CLOUDINARY_TRANSFORMS.gallery),
-        alt: media.alt,
-      })),
+    this.operations.previewImages().map((media) => ({
+      id: media.id,
+      src: withCloudinaryTransform(media.src, CLOUDINARY_TRANSFORMS.gallery),
+      alt: media.alt,
+    })),
   );
 
   /** Span de la tarjeta `index` dentro del mosaico (ver patrón arriba). */

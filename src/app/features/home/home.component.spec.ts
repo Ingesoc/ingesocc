@@ -5,6 +5,8 @@ import { HomeComponent } from './home.component';
 import { ContentBlocksService } from '../content-blocks/data-access/content-blocks.service';
 import { ProjectsService } from '../projects/data-access/projects.service';
 import { ServicesService } from '../services/data-access/services.service';
+import { SectorsService } from '../sectors/data-access/sectors.service';
+import { OperationsService } from '../operations/data-access/operations.service';
 import { TestimonialsService } from '../testimonials/data-access/testimonials.service';
 import type { Testimonial } from '../testimonials/data-access/testimonial.model';
 
@@ -34,6 +36,8 @@ describe('HomeComponent (testimonios)', () => {
         },
         { provide: ProjectsService, useValue: { featured: signal([]) } },
         { provide: ServicesService, useValue: { published: signal([]) } },
+        { provide: SectorsService, useValue: { published: signal([]) } },
+        { provide: OperationsService, useValue: { previewImages: signal([]) } },
         { provide: TestimonialsService, useValue: { published: signal(published) } },
       ],
     });

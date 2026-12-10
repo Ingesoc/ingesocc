@@ -38,8 +38,9 @@ const SEED_CONTENT_BLOCKS: ContentBlock[] = [
   // ---- about (Quiénes Somos) ----
   { page: 'about', sectionKey: 'hero.title', type: 'text', valueText: 'Quiénes Somos', valueNumber: null, valueImagePath: null },
   { page: 'about', sectionKey: 'hero.subtitle', type: 'text', valueText: 'Nuestra Trayectoria y Compromiso', valueNumber: null, valueImagePath: null },
+  { page: 'about', sectionKey: 'hero.background_image', type: 'image', valueText: null, valueNumber: null, valueImagePath: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1600&q=80' },
   { page: 'about', sectionKey: 'historia.image', type: 'image', valueText: null, valueNumber: null, valueImagePath: 'https://images.unsplash.com/photo-1590579491624-f98f36d4c763?auto=format&fit=crop&w=1200&q=85' },
-  { page: 'about', sectionKey: 'historia.text', type: 'richtext', valueText: 'Somos una empresa familiar con más de 30 años de experiencia en el sector de la construcción. A lo largo de los últimos 20 años hemos recorrido juntos un camino de crecimiento y consolidación, combinando la experiencia de nuestra gente con el compromiso de hacer cada obra con precisión, calidad y responsabilidad.', valueNumber: null, valueImagePath: null },
+  { page: 'about', sectionKey: 'historia.text', type: 'richtext', valueText: 'Somos una empresa familiar especializada en diseño, construcción, fabricación y montaje en los sectores de salud, industria, vivienda e infraestructura. Nuestro equipo suma más de 30 años de experiencia estructural, más de 20 años de recorrido conjunto en proyectos exigentes y de consolidación institucional, manteniendo siempre la calidad técnica y el rigor en cada detalle.', valueNumber: null, valueImagePath: null },
   { page: 'about', sectionKey: 'timeline.item1.title', type: 'text', valueText: 'Puente vehicular de 43 m, Guaduales de La Bretaña, Armenia', valueNumber: null, valueImagePath: null },
   { page: 'about', sectionKey: 'timeline.item1.year', type: 'number', valueText: null, valueNumber: 2026, valueImagePath: null },
   { page: 'about', sectionKey: 'timeline.item2.title', type: 'text', valueText: 'Puente vehicular de 39 m, Palmas de La Bretaña, Armenia', valueNumber: null, valueImagePath: null },
@@ -81,6 +82,16 @@ const SEED_CONTENT_BLOCKS: ContentBlock[] = [
   { page: 'about', sectionKey: 'certificaciones.item4.issuer', type: 'text', valueText: '', valueNumber: null, valueImagePath: null },
   { page: 'about', sectionKey: 'certificaciones.item4.link', type: 'text', valueText: '', valueNumber: null, valueImagePath: null },
   { page: 'about', sectionKey: 'certificaciones.item4.logo', type: 'image', valueText: null, valueNumber: null, valueImagePath: null },
+
+  // ---- services ----
+  { page: 'services', sectionKey: 'hero.title', type: 'text', valueText: 'Servicios', valueNumber: null, valueImagePath: null },
+  { page: 'services', sectionKey: 'hero.subtitle', type: 'text', valueText: 'Del concepto a la realidad: soluciones integrales de ingeniería, construcción y fabricación metálica.', valueNumber: null, valueImagePath: null },
+  { page: 'services', sectionKey: 'hero.background_image', type: 'image', valueText: null, valueNumber: null, valueImagePath: 'https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1600&q=80' },
+
+  // ---- projects ----
+  { page: 'projects', sectionKey: 'hero.title', type: 'text', valueText: 'Proyectos', valueNumber: null, valueImagePath: null },
+  { page: 'projects', sectionKey: 'hero.subtitle', type: 'text', valueText: 'Obras de edificación, infraestructura y estructuras metálicas ejecutadas con precisión y compromiso.', valueNumber: null, valueImagePath: null },
+  { page: 'projects', sectionKey: 'hero.background_image', type: 'image', valueText: null, valueNumber: null, valueImagePath: 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1784303937/laholanda/landscapes/DJI_0131.webp' },
 
   // ---- contact ----
   // Datos reales de la empresa (fuente: src/constants/project.ts de VentaDeLotes).

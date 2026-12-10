@@ -114,6 +114,32 @@ describe('POST /api/cloudinary/destroy', () => {
     assert.ok(!JSON.stringify(call.body).includes(FAKE_CLOUDINARY.CLOUDINARY_API_SECRET));
   });
 
+  it('destruye un video contra el endpoint de video', async () => {
+    const videoId = 'ingesocc/operations/2f1a9b0c-1111-4222-8333-444444444444/clip';
+    fetchStub = stubFetch([
+      ...supabaseRoutes('admin'),
+      {
+        match: (url) => url.includes('api.cloudinary.com'),
+        status: 200,
+        json: { result: 'ok' },
+      },
+    ]);
+
+    const res = makeResponse();
+    await handler(
+      makeRequest({ token: ADMIN_TOKEN, body: { publicId: videoId, resourceType: 'video' } }),
+      res,
+    );
+
+    assert.equal(res.captured.statusCode, 200);
+    const call = fetchStub.calls.find((c) => c.url.includes('api.cloudinary.com'));
+    assert.ok(call, 'debe llamar a Cloudinary');
+    assert.equal(
+      call.url,
+      `https://api.cloudinary.com/v1_1/${FAKE_CLOUDINARY.CLOUDINARY_CLOUD_NAME}/video/destroy`,
+    );
+  });
+
   it('traduce un error de Cloudinary a un 502 sin filtrar detalle interno', async () => {
     fetchStub = stubFetch([
       ...supabaseRoutes('admin'),

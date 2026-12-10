@@ -1,0 +1,232 @@
+<div class="mx-auto max-w-6xl">
+  <div class="flex flex-wrap items-end justify-between gap-6">
+    <div>
+      <p class="kicker text-accent-deep mb-3">Gestión de contenido</p>
+      <h1 class="text-3xl font-bold tracking-[-0.02em] md:text-4xl">Operaciones</h1>
+      <p class="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">
+        Galería de obra de Quiénes somos y preview del Home. Organiza por categoría (montaje, soldadura, taller, obra civil).
+      </p>
+    </div>
+    <button type="button" (click)="startCreateCategory()" class="btn btn-solid">
+      <svg lucidePlus class="h-4 w-4" /> Nueva categoría
+    </button>
+  </div>
+
+  @if (notice()) {
+    <p role="status" class="alert alert-success mt-6">{{ notice() }}</p>
+  }
+  @if (error()) {
+    <p role="alert" class="alert alert-error mt-6">{{ error() }}</p>
+  }
+
+  @if (categoryEditorOpen()) {
+    <section class="panel mt-8 p-6 md:p-8" aria-labelledby="operation-category-title">
+      <div class="mb-6 flex items-start justify-between gap-4 border-b border-border pb-5">
+        <h2 id="operation-category-title" class="text-lg font-bold tracking-tight">
+          {{ editingCategoryId() ? 'Editar categoría' : 'Nueva categoría' }}
+        </h2>
+        <button type="button" (click)="closeCategoryEditor()" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-surface hover:text-accent-deep" aria-label="Cerrar editor">
+          <svg lucideX class="h-4 w-4" />
+        </button>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Título</span>
+          <input type="text" [value]="categoryTitle()" (input)="onCategoryTitle($any($event.target).value)" maxlength="120" class="min-h-11 rounded-sm border border-border bg-background px-3 text-sm outline-none focus:border-accent" />
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Slug</span>
+          <input type="text" [value]="categorySlug()" (input)="onCategorySlug($any($event.target).value)" maxlength="120" class="min-h-11 rounded-sm border border-border bg-background px-3 font-mono text-sm outline-none focus:border-accent" />
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Orden</span>
+          <input type="number" [value]="categoryOrder()" (input)="categoryOrder.set(+$any($event.target).value)" class="min-h-11 rounded-sm border border-border bg-background px-3 text-sm outline-none focus:border-accent" />
+        </label>
+        <label class="flex min-h-11 items-center gap-3 self-end text-sm">
+          <input type="checkbox" [checked]="categoryPublished()" (change)="categoryPublished.set($any($event.target).checked)" class="h-4 w-4 accent-accent" />
+          Publicada en el sitio
+        </label>
+      </div>
+
+      <div class="mt-8 flex flex-wrap gap-3 border-t border-border pt-5">
+        <button type="button" (click)="saveCategory()" [disabled]="categorySaving()" class="btn btn-solid">
+          {{ categorySaving() ? 'Guardando…' : 'Guardar categoría' }}
+        </button>
+        <button type="button" (click)="closeCategoryEditor()" class="btn btn-outline border-border text-muted-foreground">Cancelar</button>
+      </div>
+    </section>
+  }
+
+  @if (loading()) {
+    <div class="mt-10 grid gap-3" role="status">
+      <span class="sr-only">Cargando operaciones…</span>
+      @for (skeleton of [1, 2, 3]; track skeleton) {
+        <div class="h-24 animate-pulse rounded-sm border border-border bg-surface"></div>
+      }
+    </div>
+  } @else if (groups().length === 0) {
+    <div class="empty-state">
+      <p class="text-lg font-bold text-foreground">Todavía no hay categorías de operaciones.</p>
+      <p class="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">Crea la primera con el botón "Nueva categoría".</p>
+    </div>
+  } @else {
+    <div class="mt-10 grid gap-6">
+      @for (group of groups(); track group.id; let gi = $index) {
+        <section class="rounded-sm border border-border bg-surface">
+          <header class="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4">
+            <div class="min-w-0">
+              <p class="font-bold tracking-tight">{{ group.title }}</p>
+              <p class="mt-0.5 text-xs text-muted-foreground">/{{ group.slug }} · {{ group.media.length }} archivo(s)</p>
+              <div class="mt-2 flex flex-wrap gap-1.5">
+                @if (group.isPublished) {
+                  <span class="badge badge-ok">Publicada</span>
+                } @else {
+                  <span class="badge badge-neutral">Oculta</span>
+                }
+                <span class="badge badge-neutral">Orden {{ group.sortOrder }}</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" (click)="moveCategory(group.id, -1)" [disabled]="gi === 0" class="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-border text-muted-foreground hover:border-accent disabled:opacity-40" [attr.aria-label]="'Subir categoría ' + group.title">
+                <svg lucideArrowUp class="h-4 w-4" />
+              </button>
+              <button type="button" (click)="moveCategory(group.id, 1)" [disabled]="gi === groups().length - 1" class="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-border text-muted-foreground hover:border-accent disabled:opacity-40" [attr.aria-label]="'Bajar categoría ' + group.title">
+                <svg lucideArrowDown class="h-4 w-4" />
+              </button>
+              <button type="button" (click)="startEditCategory(group)" class="btn btn-outline btn-sm border-border text-muted-foreground hover:border-accent">
+                <svg lucidePencil class="h-3.5 w-3.5" /> Editar
+              </button>
+              <button type="button" (click)="deleteCategory(group)" class="btn btn-outline btn-sm border-border text-muted-foreground hover:border-accent-deep hover:text-accent-deep">
+                <svg lucideTrash2 class="h-3.5 w-3.5" /> Eliminar
+              </button>
+              <button type="button" (click)="startCreateMedia(group.id)" class="btn btn-solid btn-sm">
+                <svg lucidePlus class="h-3.5 w-3.5" /> Agregar archivo
+              </button>
+            </div>
+          </header>
+
+          <div class="p-5">
+            @if (group.media.length === 0) {
+              <p class="text-sm text-muted-foreground">Sin archivos todavía.</p>
+            } @else {
+              <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @for (media of group.media; track media.id; let mi = $index) {
+                  <article class="overflow-hidden rounded-sm border border-border bg-background">
+                    <div class="relative aspect-video bg-secondary">
+                      @if (media.type === 'image') {
+                        <img [src]="media.src" [alt]="media.alt" loading="lazy" class="h-full w-full object-cover" />
+                      } @else {
+                        <video [src]="media.src" controls preload="metadata" class="h-full w-full object-cover" [attr.aria-label]="media.alt"></video>
+                      }
+                      <span class="absolute left-2 top-2 badge badge-dark">{{ media.type === 'video' ? 'Video' : 'Imagen' }}</span>
+                    </div>
+                    <div class="p-3">
+                      <p class="line-clamp-2 text-sm font-semibold">{{ media.alt }}</p>
+                      @if (media.title) {
+                        <p class="mt-1 line-clamp-1 text-xs text-muted-foreground">{{ media.title }}</p>
+                      }
+                      <div class="mt-2 flex flex-wrap gap-1.5">
+                        @if (media.isPublished) {
+                          <span class="badge badge-ok">Visible</span>
+                        } @else {
+                          <span class="badge badge-neutral">Oculto</span>
+                        }
+                        <span class="badge badge-neutral">Orden {{ media.sortOrder }}</span>
+                      </div>
+                      <div class="mt-3 flex flex-wrap items-center gap-1">
+                        <button type="button" (click)="moveMedia(media, -1)" [disabled]="mi === 0" class="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-border text-muted-foreground hover:border-accent disabled:opacity-40" aria-label="Subir archivo">
+                          <svg lucideArrowUp class="h-3.5 w-3.5" />
+                        </button>
+                        <button type="button" (click)="moveMedia(media, 1)" [disabled]="mi === group.media.length - 1" class="inline-flex h-8 w-8 items-center justify-center rounded-sm border border-border text-muted-foreground hover:border-accent disabled:opacity-40" aria-label="Bajar archivo">
+                          <svg lucideArrowDown class="h-3.5 w-3.5" />
+                        </button>
+                        <button type="button" (click)="startEditMedia(group.id, media)" class="btn btn-outline btn-sm border-border text-muted-foreground hover:border-accent">
+                          <svg lucidePencil class="h-3.5 w-3.5" /> Editar
+                        </button>
+                        <label class="btn btn-outline btn-sm border-border text-muted-foreground hover:border-accent cursor-pointer">
+                          <svg lucideUpload class="h-3.5 w-3.5" /> Reemplazar
+                          <input type="file" [accept]="media.type === 'video' ? 'video/mp4,video/webm' : 'image/*'" class="hidden" (change)="replaceMediaFile($event, media)" />
+                        </label>
+                        <button type="button" (click)="deleteMedia(media)" class="btn btn-outline btn-sm border-border text-muted-foreground hover:border-accent-deep hover:text-accent-deep">
+                          <svg lucideTrash2 class="h-3.5 w-3.5" /> Eliminar
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                }
+              </div>
+            }
+
+            @if (mediaCategoryId() === group.id) {
+              <div class="mt-6 rounded-sm border border-accent/40 bg-background p-5">
+                <div class="mb-4 flex items-start justify-between gap-4">
+                  <h3 class="text-sm font-bold tracking-tight">{{ editingMediaId() ? 'Editar archivo' : 'Nuevo archivo' }}</h3>
+                  <button type="button" (click)="closeMediaEditor()" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-surface hover:text-accent-deep" aria-label="Cerrar editor de archivo">
+                    <svg lucideX class="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div class="grid gap-4 md:grid-cols-2">
+                  <label class="flex flex-col gap-1.5">
+                    <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Tipo</span>
+                    <select [value]="mediaType()" (change)="onMediaType($any($event.target).value)" class="min-h-11 rounded-sm border border-border bg-background px-3 text-sm outline-none focus:border-accent">
+                      <option value="image">Imagen</option>
+                      <option value="video">Video</option>
+                    </select>
+                  </label>
+                  <label class="flex flex-col gap-1.5">
+                    <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Orden</span>
+                    <input type="number" [value]="mediaOrder()" (input)="mediaOrder.set(+$any($event.target).value)" class="min-h-11 rounded-sm border border-border bg-background px-3 text-sm outline-none focus:border-accent" />
+                  </label>
+                  <label class="flex flex-col gap-1.5 md:col-span-2">
+                    <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                      {{ editingMediaId() ? 'URL del recurso' : 'URL del recurso (opcional si subes archivo)' }}
+                    </span>
+                    <input type="url" [value]="mediaSrc()" (input)="mediaSrc.set($any($event.target).value)" placeholder="https://..." class="min-h-11 rounded-sm border border-border bg-background px-3 font-mono text-sm outline-none focus:border-accent" />
+                  </label>
+                  @if (!editingMediaId()) {
+                    <label class="flex flex-col gap-1.5 md:col-span-2">
+                      <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Archivo ({{ mediaType() === 'video' ? 'MP4/WebM, máx. 50 MB' : 'imagen, máx. 10 MB' }})</span>
+                      <input type="file" [accept]="mediaType() === 'video' ? 'video/mp4,video/webm' : 'image/*'" (change)="onMediaFile($event)" class="min-h-11 rounded-sm border border-border bg-background px-3 py-2 text-sm" />
+                      @if (mediaFile(); as file) {
+                        <span class="text-xs text-muted-foreground">{{ file.name }}</span>
+                      }
+                    </label>
+                  } @else {
+                    <p class="text-xs text-muted-foreground md:col-span-2">
+                      Para reemplazar el archivo usa el botón «Reemplazar» en la tarjeta de la galería.
+                    </p>
+                  }
+                  <label class="flex flex-col gap-1.5 md:col-span-2">
+                    <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Texto alternativo</span>
+                    <input type="text" [value]="mediaAlt()" (input)="mediaAlt.set($any($event.target).value)" maxlength="200" class="min-h-11 rounded-sm border border-border bg-background px-3 text-sm outline-none focus:border-accent" />
+                  </label>
+                  <label class="flex flex-col gap-1.5">
+                    <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Título (opcional)</span>
+                    <input type="text" [value]="mediaTitle()" (input)="mediaTitle.set($any($event.target).value)" maxlength="160" class="min-h-11 rounded-sm border border-border bg-background px-3 text-sm outline-none focus:border-accent" />
+                  </label>
+                  <label class="flex min-h-11 items-center gap-3 self-end text-sm">
+                    <input type="checkbox" [checked]="mediaPublished()" (change)="mediaPublished.set($any($event.target).checked)" class="h-4 w-4 accent-accent" />
+                    Visible en el sitio
+                  </label>
+                  <label class="flex flex-col gap-1.5 md:col-span-2">
+                    <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Descripción (opcional)</span>
+                    <textarea rows="2" [value]="mediaDescription()" (input)="mediaDescription.set($any($event.target).value)" maxlength="300" class="rounded-sm border border-border bg-background px-3 py-2 text-sm outline-none focus:border-accent"></textarea>
+                  </label>
+                </div>
+
+                <div class="mt-5 flex flex-wrap gap-3">
+                  <button type="button" (click)="saveMedia()" [disabled]="mediaSaving()" class="btn btn-solid">
+                    {{ mediaSaving() ? 'Guardando…' : 'Guardar archivo' }}
+                  </button>
+                  <button type="button" (click)="closeMediaEditor()" class="btn btn-outline border-border text-muted-foreground">Cancelar</button>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  }
+</div>

@@ -1,9 +1,36 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { signal } from '@angular/core';
 import { AboutComponent } from './about.component';
 import { ContentBlocksService } from '../content-blocks/data-access/content-blocks.service';
+import { OperationsService } from '../operations/data-access/operations.service';
 import { SupabaseService } from '../../core/supabase.service';
 import { CloudinaryService } from '../../core/cloudinary.service';
+
+const OPERATIONS_STUB = {
+  published: signal([
+    {
+      id: 'montaje',
+      title: 'Montaje de puentes y estructuras',
+      slug: 'montaje',
+      sortOrder: 1,
+      isPublished: true,
+      media: [
+        {
+          id: 'm1',
+          categoryId: 'montaje',
+          type: 'image' as const,
+          src: 'https://example.test/operacion.webp',
+          alt: 'Operación de prueba',
+          title: null,
+          description: null,
+          sortOrder: 1,
+          isPublished: true,
+        },
+      ],
+    },
+  ]),
+};
 
 /**
  * La sección 05 / Certificaciones se alimenta de cupos vacíos del CMS:
@@ -25,6 +52,7 @@ describe('AboutComponent (certificaciones)', () => {
       providers: [
         provideRouter([]),
         { provide: ContentBlocksService, useValue: fakeBlocks(values) },
+        { provide: OperationsService, useValue: OPERATIONS_STUB },
         { provide: SupabaseService, useValue: {} },
         { provide: CloudinaryService, useValue: {} },
       ],
@@ -64,6 +92,7 @@ describe('AboutComponent (certificaciones)', () => {
             'certificaciones.item1.link': 'https://verificar.test/iso-9001',
           }),
         },
+        { provide: OperationsService, useValue: OPERATIONS_STUB },
         { provide: SupabaseService, useValue: {} },
         { provide: CloudinaryService, useValue: {} },
       ],
@@ -82,6 +111,7 @@ describe('AboutComponent (certificaciones)', () => {
       providers: [
         provideRouter([]),
         { provide: ContentBlocksService, useValue: fakeBlocks({}) },
+        { provide: OperationsService, useValue: OPERATIONS_STUB },
         { provide: SupabaseService, useValue: {} },
         { provide: CloudinaryService, useValue: {} },
       ],
@@ -113,6 +143,7 @@ describe('AboutComponent (Fase 08: timeline y galería)', () => {
       providers: [
         provideRouter([]),
         { provide: ContentBlocksService, useValue: fakeBlocks(values) },
+        { provide: OperationsService, useValue: OPERATIONS_STUB },
         { provide: SupabaseService, useValue: {} },
         { provide: CloudinaryService, useValue: {} },
       ],

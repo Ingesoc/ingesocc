@@ -10,8 +10,18 @@
  * NUNCA rompen las que no son de Cloudinary.
  */
 
-/** Marcador de la ruta de upload de Cloudinary dentro de una `secure_url`. */
-const UPLOAD_MARKER = '/image/upload/';
+/** Marcadores de la ruta de upload de Cloudinary dentro de una `secure_url`. */
+const UPLOAD_MARKERS = ['/image/upload/', '/video/upload/'] as const;
+
+/** Índice del marcador de upload (imagen o video), o -1 si no hay. */
+function uploadMarkerIndex(value: string): number {
+  let found = -1;
+  for (const marker of UPLOAD_MARKERS) {
+    const index = value.indexOf(marker);
+    if (index >= 0 && (found < 0 || index < found)) found = index;
+  }
+  return found;
+}
 
 /** Versión que Cloudinary añade al asset: `.../upload/<transforms>/v12345/<public_id>.<ext>`. */
 const VERSION_SEGMENT = /^v\d+$/;
@@ -61,10 +71,11 @@ export function isAbsoluteUrl(value: string | null | undefined): boolean {
 export function cloudinaryPublicIdFromUrl(value: string | null | undefined): string | null {
   if (!isCloudinaryUrl(value)) return null;
 
-  const markerIndex = value!.indexOf(UPLOAD_MARKER);
+  const markerIndex = uploadMarkerIndex(value!);
   if (markerIndex < 0) return null;
 
-  const segments = value!.slice(markerIndex + UPLOAD_MARKER.length).split('/');
+  const marker = UPLOAD_MARKERS.find((candidate) => value!.startsWith(candidate, markerIndex))!;
+  const segments = value!.slice(markerIndex + marker.length).split('/');
   const versionIndex = segments.findIndex((segment) => VERSION_SEGMENT.test(segment));
   if (versionIndex < 0) return null;
 
@@ -89,9 +100,11 @@ export function withCloudinaryTransform(
 ): string {
   if (!isCloudinaryUrl(value)) return value ?? '';
 
-  const markerIndex = value!.indexOf(UPLOAD_MARKER);
-  const base = value!.slice(0, markerIndex + UPLOAD_MARKER.length);
-  const segments = value!.slice(markerIndex + UPLOAD_MARKER.length).split('/');
+  const markerIndex = uploadMarkerIndex(value!);
+  if (markerIndex < 0) return value!;
+  const marker = UPLOAD_MARKERS.find((candidate) => value!.startsWith(candidate, markerIndex))!;
+  const base = value!.slice(0, markerIndex + marker.length);
+  const segments = value!.slice(markerIndex + marker.length).split('/');
   const versionIndex = segments.findIndex((segment) => VERSION_SEGMENT.test(segment));
   // A partir de la versión no hay nada que conservar: la transformación se
   // define aquí y sustituye a la que tuviera la URL.

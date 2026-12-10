@@ -18,8 +18,12 @@ export class ProjectsAdminPageComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
 
   readonly adminProjects = this.projects.adminProjects;
+  readonly categories = this.projects.categories;
   readonly loading = signal(true);
   readonly error = signal('');
+  readonly categoryError = signal('');
+  readonly newCategoryName = signal('');
+  readonly categorySaving = signal(false);
   /** true tras volver de un guardado exitoso (aviso efímero con `?guardado=1`). */
   readonly justSaved = signal(false);
 
@@ -69,6 +73,54 @@ export class ProjectsAdminPageComponent implements OnInit, OnDestroy {
 
   onNewProject(): void {
     this.router.navigate(['/admin/proyectos/nuevo']);
+  }
+
+  async onCreateCategory(): Promise<void> {
+    if (this.categorySaving()) return;
+    this.categorySaving.set(true);
+    this.categoryError.set('');
+    try {
+      await this.projects.createCategory(this.newCategoryName());
+      this.newCategoryName.set('');
+    } catch (err) {
+      this.categoryError.set(
+        err instanceof Error ? err.message : 'No se pudo crear la categoría.',
+      );
+    } finally {
+      this.categorySaving.set(false);
+    }
+  }
+
+  async onRenameCategory(id: string, current: string): Promise<void> {
+    const name = window.prompt('Nuevo nombre de la categoría:', current);
+    if (name === null || name.trim() === '' || name.trim() === current) return;
+    this.categoryError.set('');
+    try {
+      await this.projects.renameCategory(id, name);
+      await this.projects.loadAll();
+    } catch (err) {
+      this.categoryError.set(
+        err instanceof Error ? err.message : 'No se pudo renombrar la categoría.',
+      );
+    }
+  }
+
+  async onDeleteCategory(id: string, name: string): Promise<void> {
+    const uses = this.adminProjects().filter((project) => project.categoryIds.includes(id)).length;
+    const message =
+      uses > 0
+        ? `La categoría "${name}" está asignada a ${uses} proyecto(s). Se quitará de ellos. ¿Continuar?`
+        : `¿Eliminar la categoría "${name}"?`;
+    if (!window.confirm(message)) return;
+    this.categoryError.set('');
+    try {
+      await this.projects.deleteCategory(id);
+      await this.projects.loadAll();
+    } catch (err) {
+      this.categoryError.set(
+        err instanceof Error ? err.message : 'No se pudo eliminar la categoría.',
+      );
+    }
   }
 
   /** Aviso efímero de guardado: llega como `?guardado=1` desde el formulario. */

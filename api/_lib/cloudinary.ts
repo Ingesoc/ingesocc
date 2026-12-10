@@ -21,9 +21,20 @@ export const CLOUDINARY_FOLDERS = [
   'content',
   'team',
   'general',
+  'sectors',
+  'operations',
 ] as const;
 
 export type CloudinaryFolder = (typeof CLOUDINARY_FOLDERS)[number];
+
+/** Tipo de recurso de Cloudinary que se sube/elimina. */
+export type CloudinaryResource = 'image' | 'video';
+
+/** Valida el `resourceType` solicitado; por defecto imagen. */
+export function normalizeResourceType(value: unknown): CloudinaryResource | null {
+  if (value == null) return 'image';
+  return value === 'image' || value === 'video' ? value : null;
+}
 
 /**
  * Segmento de carpeta/intermedio (id de proyecto, id de servicio, slug…):
@@ -126,6 +137,6 @@ export function cloudinarySignature(
 }
 
 /** Endpoint de la API de Cloudinary para un cloud y un tipo de recurso. */
-export function cloudinaryEndpoint(cloudName: string, resource: 'image'): string {
+export function cloudinaryEndpoint(cloudName: string, resource: CloudinaryResource): string {
   return `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/${resource}`;
 }

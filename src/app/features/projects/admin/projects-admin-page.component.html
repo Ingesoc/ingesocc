@@ -21,6 +21,70 @@
     <p role="alert" class="alert alert-error mt-6">{{ error() }}</p>
   }
 
+  <section class="mt-8 rounded-sm border border-border bg-surface p-6" aria-labelledby="categories-title">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 id="categories-title" class="text-lg font-bold tracking-tight">Categorías de proyectos</h2>
+        <p class="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
+          Agrega, renombra o elimina categorías. También puedes crear una al asignar categorías en un proyecto.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-4 flex flex-wrap items-end gap-3">
+      <label class="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Nueva categoría</span>
+        <input
+          type="text"
+          [value]="newCategoryName()"
+          (input)="newCategoryName.set($any($event.target).value)"
+          (keydown.enter)="onCreateCategory()"
+          maxlength="80"
+          placeholder="Ej. Vivienda"
+          class="min-h-11 w-full rounded-sm border border-border bg-background px-3 text-sm outline-none focus:border-accent"
+        />
+      </label>
+      <button
+        type="button"
+        (click)="onCreateCategory()"
+        [disabled]="categorySaving() || !newCategoryName().trim()"
+        class="btn btn-outline border-border text-muted-foreground hover:border-accent disabled:opacity-50"
+      >
+        <svg lucidePlus aria-hidden="true" class="h-4 w-4" /> Agregar
+      </button>
+    </div>
+
+    @if (categoryError()) {
+      <p role="alert" class="alert alert-error mt-4">{{ categoryError() }}</p>
+    }
+
+    @if (categories().length > 0) {
+      <ul class="mt-5 flex flex-wrap gap-2">
+        @for (category of categories(); track category.id) {
+          <li class="flex items-center gap-1 rounded-full border border-border bg-background py-1 pl-3 pr-1">
+            <span class="text-sm">{{ category.name }}</span>
+            <button
+              type="button"
+              (click)="onRenameCategory(category.id, category.name)"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-surface hover:text-accent-deep"
+              [attr.aria-label]="'Renombrar categoría ' + category.name"
+            >
+              <svg lucidePencil aria-hidden="true" class="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              (click)="onDeleteCategory(category.id, category.name)"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-accent-soft hover:text-accent-deep"
+              [attr.aria-label]="'Eliminar categoría ' + category.name"
+            >
+              <svg lucideTrash2 aria-hidden="true" class="h-3.5 w-3.5" />
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
   @if (loading()) {
     <div class="mt-10 grid gap-3" role="status">
       <span class="sr-only">Cargando proyectos…</span>

@@ -115,6 +115,7 @@ describe('POST /api/cloudinary/signature', () => {
     assert.equal(body['cloudName'], FAKE_CLOUDINARY.CLOUDINARY_CLOUD_NAME);
     assert.equal(body['apiKey'], FAKE_CLOUDINARY.CLOUDINARY_API_KEY);
     assert.equal(body['folder'], `ingesocc/projects/${PROJECT_ID}`);
+    assert.equal(body['resourceType'], 'image');
     assert.match(String(body['publicId']), /^[0-9a-f-]{36}$/);
     assert.ok(
       Math.abs(Number(body['timestamp']) - Math.floor(Date.now() / 1000)) < 60,
@@ -133,6 +134,46 @@ describe('POST /api/cloudinary/signature', () => {
         FAKE_CLOUDINARY.CLOUDINARY_API_SECRET,
       ),
     );
+  });
+
+  it('firma un video indicando resourceType video', async () => {
+    fetchStub = stubFetch(supabaseRoutes('admin'));
+    const res = makeResponse();
+    await handler(
+      makeRequest({
+        token: ADMIN_TOKEN,
+        body: { folder: 'operations', entityId: PROJECT_ID, resourceType: 'video' },
+      }),
+      res,
+    );
+
+    assert.equal(res.captured.statusCode, 200);
+    const body = res.captured.body as Record<string, unknown>;
+    assert.equal(body['resourceType'], 'video');
+    assert.equal(body['folder'], `ingesocc/operations/${PROJECT_ID}`);
+    assert.equal(
+      body['signature'],
+      cloudinarySignature(
+        {
+          folder: `ingesocc/operations/${PROJECT_ID}`,
+          public_id: String(body['publicId']),
+          timestamp: Number(body['timestamp']),
+        },
+        FAKE_CLOUDINARY.CLOUDINARY_API_SECRET,
+      ),
+    );
+  });
+
+  it('rechaza un resourceType desconocido (400)', async () => {
+    fetchStub = stubFetch(supabaseRoutes('admin'));
+    const res = makeResponse();
+    await handler(
+      makeRequest({ token: ADMIN_TOKEN, body: { folder: 'operations', resourceType: 'audio' } }),
+      res,
+    );
+
+    assert.equal(res.captured.statusCode, 400);
+    assert.equal((res.captured.body as { error: string }).error, 'invalid_request');
   });
 
   it('NUNCA devuelve el API secret ni lo incluye en la respuesta', async () => {

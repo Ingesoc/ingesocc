@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { ProjectsPageComponent } from './projects-page.component';
 import { ProjectsService } from '../data-access/projects.service';
+import { ContentBlocksService } from '../../content-blocks/data-access/content-blocks.service';
 import type { Project } from '../data-access/project.model';
 
 /** Proyecto con las categorías dadas (solo importan `slug`, `status`, `categories`). */
@@ -51,6 +52,13 @@ describe('ProjectsPageComponent (filtro por URL)', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: ProjectsService, useValue: projectsStub },
+        {
+          provide: ContentBlocksService,
+          useValue: {
+            text: (_page: string, _key: string, fallback?: string) => fallback ?? '',
+            image: () => '',
+          },
+        },
         { provide: Router, useValue: routerSpy },
         { provide: ActivatedRoute, useValue: routeStub },
       ],

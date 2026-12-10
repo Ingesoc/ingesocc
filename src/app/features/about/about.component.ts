@@ -6,10 +6,10 @@ import { IconMotionDirective, LineDrawDirective, RevealDirective } from '../../s
 import { ContentBlocksService } from '../content-blocks/data-access/content-blocks.service';
 import { EditableTextComponent } from '../content-blocks/editable-text.component';
 import { EditableImageComponent } from '../content-blocks/editable-image.component';
+import { OperationsService } from '../operations/data-access/operations.service';
 import { CLOUDINARY_TRANSFORMS, withCloudinaryTransform } from '../../core/cloudinary-urls';
 import { CONTACT } from '../../core/site-config';
 import { safeHref } from '../../core/url-utils';
-import { OPERACIONES } from './operaciones.data';
 
 /** Slots fijos del timeline (plan 1.4): el admin edita el contenido, no la estructura. */
 const TIMELINE_KEYS = ['item1', 'item2', 'item3', 'item4'] as const;
@@ -45,9 +45,16 @@ const CERT_KEYS = ['item1', 'item2', 'item3', 'item4'] as const;
 })
 export class AboutComponent {
   private readonly blocks = inject(ContentBlocksService);
+  private readonly operations = inject(OperationsService);
 
   readonly heroTitle = computed(() => this.blocks.text('about', 'hero.title', 'Quiénes Somos'));
   readonly heroSubtitle = computed(() => this.blocks.text('about', 'hero.subtitle', ''));
+  readonly heroBackground = computed(() =>
+    withCloudinaryTransform(
+      this.blocks.image('about', 'hero.background_image'),
+      CLOUDINARY_TRANSFORMS.hero,
+    ),
+  );
   readonly historiaImage = computed(() =>
     withCloudinaryTransform(
       this.blocks.image('about', 'historia.image'),
@@ -119,9 +126,9 @@ export class AboutComponent {
   readonly operacionesGrupos = computed(() => {
     const letras = ['A', 'B', 'C', 'D', 'E', 'F'];
     let flat = 0;
-    return OPERACIONES.map((grupo, g) => ({
-      key: grupo.key,
-      label: grupo.label,
+    return this.operations.published().map((grupo, g) => ({
+      key: grupo.id,
+      label: grupo.title,
       letter: letras[g] ?? String(g + 1),
       media: grupo.media.map((m) => ({
         ...m,
@@ -133,11 +140,13 @@ export class AboutComponent {
 
   /** Vista plana (solo imágenes) para la navegación del lightbox. */
   readonly operacionesImages = computed(() =>
-    OPERACIONES.flatMap((grupo) =>
-      grupo.media
-        .filter((m) => m.type === 'image')
-        .map((m) => ({ ...m, src: this.urlOptimizada(m.src) })),
-    ),
+    this.operations
+      .published()
+      .flatMap((grupo) =>
+        grupo.media
+          .filter((m) => m.type === 'image')
+          .map((m) => ({ ...m, src: this.urlOptimizada(m.src) })),
+      ),
   );
 
   /** Imágenes mapeadas al contrato del lightbox compartido (`LightboxImage`). */

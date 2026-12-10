@@ -11,7 +11,17 @@
  * (`api/cloudinary/signature.ts`) la valida contra lista blanca y decide la
  * ruta real bajo `ingesocc/`.
  */
-export type MediaFolder = 'projects' | 'services' | 'content' | 'team' | 'general';
+export type MediaFolder =
+  | 'projects'
+  | 'services'
+  | 'content'
+  | 'team'
+  | 'general'
+  | 'sectors'
+  | 'operations';
+
+/** Tipo de recurso de Cloudinary (imagen o video). */
+export type MediaResourceType = 'image' | 'video';
 
 /** Proveedor donde quedó almacenado el asset. */
 export type MediaProvider = 'cloudinary' | 'supabase';
@@ -27,6 +37,8 @@ export interface CloudinarySignature {
   folder: string;
   /** Nombre del asset dentro de la carpeta (UUID). */
   publicId: string;
+  /** Tipo de recurso firmado. */
+  resourceType: MediaResourceType;
 }
 
 /** Respuesta de la API de imágenes de Cloudinary tras el upload firmado. */

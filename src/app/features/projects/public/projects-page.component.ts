@@ -7,6 +7,10 @@ import { RevealDirective } from '../../../shared/icons';
 import { ProjectCardComponent } from './project-card.component';
 import { ProjectsService } from '../data-access/projects.service';
 import { projectLocation } from '../data-access/project.model';
+import { ContentBlocksService } from '../../content-blocks/data-access/content-blocks.service';
+import { EditableTextComponent } from '../../content-blocks/editable-text.component';
+import { EditableImageComponent } from '../../content-blocks/editable-image.component';
+import { CLOUDINARY_TRANSFORMS, withCloudinaryTransform } from '../../../core/cloudinary-urls';
 
 /** Paginación pública en bloques de 8 (plan 1.2.3). */
 const PAGE_SIZE = 8;
@@ -14,13 +18,38 @@ const PAGE_SIZE = 8;
 @Component({
   selector: 'app-projects-page',
   standalone: true,
-  imports: [ProjectCardComponent, FilterChipComponent, RevealDirective, LucideChevronDown],
+  imports: [
+    ProjectCardComponent,
+    FilterChipComponent,
+    RevealDirective,
+    LucideChevronDown,
+    EditableTextComponent,
+    EditableImageComponent,
+  ],
   templateUrl: './projects-page.component.html',
 })
 export class ProjectsPageComponent {
   private readonly projects = inject(ProjectsService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly blocks = inject(ContentBlocksService);
+
+  readonly heroTitle = computed(() =>
+    this.blocks.text('projects', 'hero.title', 'Proyectos'),
+  );
+  readonly heroSubtitle = computed(() =>
+    this.blocks.text(
+      'projects',
+      'hero.subtitle',
+      'Obras de edificación, infraestructura y estructuras metálicas ejecutadas con precisión y compromiso.',
+    ),
+  );
+  readonly heroBackground = computed(() =>
+    withCloudinaryTransform(
+      this.blocks.image('projects', 'hero.background_image'),
+      CLOUDINARY_TRANSFORMS.hero,
+    ),
+  );
 
   /**
    * "Todos" es el filtro por defecto, no una categoría guardable (plan 1.2).
@@ -28,7 +57,18 @@ export class ProjectsPageComponent {
    * si la tabla no existe): así el sitio público ve categorías nuevas o
    * renombradas sin tocar código (Fase 4.4).
    */
-  readonly categories = computed(() => ['Todos', ...this.projects.categoryNames()]);
+  readonly categories = computed(() => {
+    const present = new Set(
+      this.projects
+        .published()
+        .flatMap((project) => project.categories)
+        .map((category) => slugify(category)),
+    );
+    return [
+      'Todos',
+      ...this.projects.categoryNames().filter((name) => present.has(slugify(name))),
+    ];
+  });
 
   /**
    * Ubicaciones reales (valores distintos de la obra, no de la empresa),

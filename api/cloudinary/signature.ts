@@ -5,6 +5,7 @@ import {
   isValidSegment,
   newAssetId,
   normalizeFolder,
+  normalizeResourceType,
   readCloudinaryConfig,
 } from '../_lib/cloudinary';
 import {
@@ -24,6 +25,7 @@ interface SignatureResponse {
   apiKey: string;
   folder: string;
   publicId: string;
+  resourceType: 'image' | 'video';
 }
 
 /**
@@ -33,7 +35,8 @@ interface SignatureResponse {
  * del navegador a Cloudinary. El API secret NUNCA sale de este servidor: solo
  * se usa aquí, dentro de la función, para calcular el SHA-1.
  *
- * Body: `{ folder: 'projects'|'services'|'content'|'team'|'general', entityId?: string }`
+ * Body: `{ folder: 'projects'|'services'|'content'|'team'|'general'|'sectors'|'operations',
+ *          entityId?: string, resourceType?: 'image'|'video' }`
  *
  * El cliente no elige el `public_id` (se genera un UUID en el servidor) ni puede
  * pedir una carpeta arbitraria: la carpeta se valida contra lista blanca.
@@ -67,6 +70,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     return;
   }
 
+  const resourceType = normalizeResourceType(body['resourceType']);
+  if (!resourceType) {
+    fail(res, 400, 'invalid_request', 'El tipo de archivo no es válido.');
+    return;
+  }
+
   let config;
   try {
     config = readCloudinaryConfig();
@@ -92,9 +101,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     apiKey: config.apiKey,
     folder: targetFolder,
     publicId,
+    resourceType,
   };
 
-  console.log(`[api/cloudinary/signature] firma emitida para ${admin.id} → ${targetFolder}`);
+  console.log(
+    `[api/cloudinary/signature] firma emitida para ${admin.id} → ${targetFolder} (${resourceType})`,
+  );
   sendJson(res, 200, response);
 }
 

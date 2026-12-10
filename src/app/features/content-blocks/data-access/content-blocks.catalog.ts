@@ -12,6 +12,8 @@ import type { ContentBlockType } from './content-block.model';
 export const CONTENT_PAGES: readonly { key: string; label: string }[] = [
   { key: 'home', label: 'Inicio' },
   { key: 'about', label: 'Quiénes somos' },
+  { key: 'services', label: 'Servicios' },
+  { key: 'projects', label: 'Proyectos' },
   { key: 'contact', label: 'Contacto' },
   { key: 'global', label: 'Global (header / footer)' },
 ];
@@ -44,6 +46,7 @@ const LABELS: Record<string, string> = {
   // about — hero / historia
   'about.hero.title': 'Título de la página',
   'about.hero.subtitle': 'Subtítulo de la página',
+  'about.hero.background_image': 'Imagen de fondo de la portada',
   'about.historia.image': 'Imagen de la historia',
   'about.historia.text': 'Texto de la historia',
   // about — línea de tiempo
@@ -86,6 +89,14 @@ const LABELS: Record<string, string> = {
   'about.certificaciones.item4.issuer': 'Certificación 4 · Entidad emisora',
   'about.certificaciones.item4.link': 'Certificación 4 · Enlace de soporte',
   'about.certificaciones.item4.logo': 'Certificación 4 · Logo',
+  // services
+  'services.hero.title': 'Título de la página',
+  'services.hero.subtitle': 'Subtítulo de la página',
+  'services.hero.background_image': 'Imagen de fondo de la portada',
+  // projects
+  'projects.hero.title': 'Título de la página',
+  'projects.hero.subtitle': 'Subtítulo de la página',
+  'projects.hero.background_image': 'Imagen de fondo de la portada',
   // contact
   'contact.title': 'Título de la página',
   'contact.subtitle': 'Subtítulo de la página',
@@ -100,6 +111,9 @@ const DESCRIPTIONS: Record<string, string> = {
   'home.hero.title': 'Titular grande de la portada (Home).',
   'home.hero.subtitle': 'Texto de apoyo debajo del titular.',
   'home.hero.background_image': 'Foto de fondo de la sección principal del Home.',
+  'about.hero.background_image': 'Foto de fondo de la portada de Quiénes somos.',
+  'services.hero.background_image': 'Foto de fondo de la portada de Servicios.',
+  'projects.hero.background_image': 'Foto de fondo de la portada de Proyectos.',
   'home.stats.years_experience': 'Número mostrado en la banda de estadísticas.',
   'home.stats.sectors_served': 'Número mostrado en la banda de estadísticas.',
   'contact.phone': 'Se muestra en la página de contacto.',
@@ -123,6 +137,61 @@ const GROUP_LABELS: Record<string, string> = {
   certificaciones: 'Certificaciones',
   social: 'Redes sociales',
 };
+
+/** Orden visual de las secciones dentro de cada página del CMS. */
+const PAGE_SECTION_ORDER: Record<string, readonly string[]> = {
+  home: ['hero', 'stats', 'capacidad', 'cta'],
+  about: ['hero', 'historia', 'timeline', 'mision', 'vision', 'valores', 'equipo', 'certificaciones'],
+  services: ['hero'],
+  projects: ['hero'],
+  contact: ['title', 'subtitle', 'phone', 'whatsapp', 'email', 'address', 'privacy_note'],
+  global: ['cta_label', 'social_linkedin', 'social_facebook', 'social_instagram'],
+};
+
+/** Orden de los campos dentro de una sección (por sufijo del section_key). */
+const SUFFIX_ORDER: Record<string, number> = {
+  title: 0,
+  years_experience: 0,
+  sectors_served: 1,
+  name: 0,
+  subtitle: 1,
+  label: 1,
+  description: 2,
+  text: 3,
+  year: 2,
+  role: 2,
+  image: 1,
+  cta_label: 2,
+  background_image: 9,
+  issuer: 3,
+  photo: 4,
+  logo: 5,
+  link: 6,
+};
+
+/**
+ * Clave numérica de orden para un bloque del CMS. Respeta el orden de sección
+ * de la página, el número de item (item1/member2/card3) y el orden de campos.
+ */
+export function blockSortValue(page: string, sectionKey: string): number {
+  const prefix = sectionKey.split('.')[0];
+  const sections = PAGE_SECTION_ORDER[page] ?? [];
+  const sectionIndex = sections.indexOf(prefix);
+  const sectionRank = sectionIndex >= 0 ? sectionIndex : 999;
+
+  const match = sectionKey.match(/(?:item|member|card)(\d+)/);
+  const item = match ? Number(match[1]) : 0;
+  const suffix = sectionKey.split('.').pop() ?? sectionKey;
+  const suffixRank = SUFFIX_ORDER[suffix] ?? 50;
+
+  return sectionRank * 100000 + item * 100 + suffixRank;
+}
+
+/** Comparador estable para el listado del CMS. */
+export function compareBlocks(page: string, a: string, b: string): number {
+  const diff = blockSortValue(page, a) - blockSortValue(page, b);
+  return diff !== 0 ? diff : a.localeCompare(b, 'es', { numeric: true });
+}
 
 /** Etiqueta amigable de un bloque (con respaldo legible para claves nuevas). */
 export function blockLabel(page: string, sectionKey: string): string {

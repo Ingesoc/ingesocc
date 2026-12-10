@@ -91,7 +91,7 @@ insert into public.content_blocks (page, section_key, type, value_text, value_nu
   -- Quiénes Somos
   ('about',  'hero.title',            'text', 'Quiénes Somos', null),
   ('about',  'hero.subtitle',         'text', 'Nuestra Trayectoria y Compromiso', null),
-  ('about',  'historia.text',         'richtext', 'Somos una empresa familiar con más de 30 años de experiencia en el sector de la construcción. A lo largo de los últimos 20 años hemos recorrido juntos un camino de crecimiento y consolidación, combinando la experiencia de nuestra gente con el compromiso de hacer cada obra con precisión, calidad y responsabilidad.', null),
+  ('about',  'historia.text',         'richtext', 'Somos una empresa familiar especializada en diseño, construcción, fabricación y montaje en los sectores de salud, industria, vivienda e infraestructura. Nuestro equipo suma más de 30 años de experiencia estructural, más de 20 años de recorrido conjunto en proyectos exigentes y de consolidación institucional, manteniendo siempre la calidad técnica y el rigor en cada detalle.', null),
   ('about',  'timeline.item1.title',  'text', 'Puente vehicular de 43 m, Guaduales de La Bretaña, Armenia', null),
   ('about',  'timeline.item1.year',   'number', null, 2026),
   ('about',  'timeline.item2.title',  'text', 'Puente vehicular de 39 m, Palmas de La Bretaña, Armenia', null),
@@ -135,6 +135,14 @@ insert into public.content_blocks (page, section_key, type, value_text, value_nu
   ('contact','privacy_note',          'text', 'Tus datos serán tratados con confidencialidad.', null)
 on conflict (page, section_key) do nothing;
 
+-- Portadas de Servicios y Proyectos (editables desde el CMS).
+insert into public.content_blocks (page, section_key, type, value_text) values
+  ('services','hero.title',    'text', 'Servicios', null),
+  ('services','hero.subtitle', 'text', 'Del concepto a la realidad: soluciones integrales de ingeniería, construcción y fabricación metálica.', null),
+  ('projects','hero.title',    'text', 'Proyectos', null),
+  ('projects','hero.subtitle', 'text', 'Obras de edificación, infraestructura y estructuras metálicas ejecutadas con precisión y compromiso.', null)
+on conflict (page, section_key) do nothing;
+
 -- WhatsApp corporativo: CTA funcional de la página /contacto (wa.me, formato
 -- internacional sin símbolos). La página lo muestra como "Escríbenos por WhatsApp".
 insert into public.content_blocks (page, section_key, type, value_text) values
@@ -145,6 +153,9 @@ on conflict (page, section_key) do nothing;
 -- resuelve value_image_path tal cual si ya es una URL completa (supabase.service).
 insert into public.content_blocks (page, section_key, type, value_image_path) values
   ('home',   'hero.background_image', 'image', 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1600&q=80'),
+  ('about',    'hero.background_image', 'image', 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1600&q=80'),
+  ('services', 'hero.background_image', 'image', 'https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1600&q=80'),
+  ('projects', 'hero.background_image', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1784303937/laholanda/landscapes/DJI_0131.webp'),
   ('about',  'historia.image',        'image', 'https://images.unsplash.com/photo-1590579491624-f98f36d4c763?auto=format&fit=crop&w=1200&q=85'),
   -- Logos de certificaciones: vacíos (los aporta el cliente desde el CMS).
   ('about',  'certificaciones.item1.logo', 'image', null),
@@ -279,4 +290,91 @@ from (values
 join public.projects p on p.slug = img.project_slug
 where not exists (
   select 1 from public.project_images pi where pi.project_id = p.id
+);
+
+-- ----------------------------------------------------------------------------
+-- Sectores atendidos (Home, revisión 2026-11-23)
+-- ----------------------------------------------------------------------------
+insert into public.sectors (title, slug, description, sort_order) values
+  ('Sector Salud y Hospitalario', 'sector-salud-y-hospitalario',
+   'Reforzamiento estructural de clínicas, adecuación de Unidades de Cuidados Intensivos (UCI), salas de radiología y consultorios bajo estrictos estándares normativos y operativos.',
+   1),
+  ('Infraestructura Vial y Puentes', 'infraestructura-vial-y-puentes',
+   'Diseño, fabricación y montaje de puentes metálicos vehiculares y peatonales, obras de contención y desarrollo de infraestructura vial de alto impacto.',
+   2),
+  ('Sector Industrial y Farmacéutico', 'sector-industrial-y-farmaceutico',
+   'Construcción y estructura metálica principal para grandes bodegas, laboratorios farmacéuticos y plantas de producción de alimentos con altos requerimientos técnicos.',
+   3),
+  ('Comercio y Hotelería', 'comercio-y-hoteleria',
+   'Edificaciones comerciales, centros comerciales, complejos hoteleros y estructuras metálicas de gran luz para parqueaderos y zonas de alto tráfico.',
+   4),
+  ('Edificaciones Residenciales', 'edificaciones-residenciales',
+   'Proyectos de vivienda multifamiliar, urbanizaciones y desarrollo estructural para vivienda campestre de alta especificación.',
+   5),
+  ('Obra Civil y Contención Especializada', 'obra-civil-y-contencion-especializada',
+   'Ejecución integral de obra civil, muros y sistemas de contención de tierras, cimentaciones profundas y soluciones a la medida para terrenos complejos.',
+   6)
+on conflict (slug) do nothing;
+
+-- ----------------------------------------------------------------------------
+-- Operaciones en ejecución (Quiénes somos + preview del Home)
+-- ----------------------------------------------------------------------------
+insert into public.operation_categories (title, slug, sort_order) values
+  ('Montaje de puentes y estructuras', 'montaje', 1),
+  ('Soldadura e inspección', 'soldadura', 2),
+  ('Taller metalúrgico', 'taller', 3),
+  ('Obra civil y acabados', 'obra-civil', 4)
+on conflict (slug) do nothing;
+
+insert into public.operation_media (category_id, type, src, alt, sort_order)
+select c.id, v.type, v.src, v.alt, v.sort_order
+from (values
+  ('montaje', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804308/ingesocc/content/operaciones/montaje-puente-con-grua.webp', 'Montaje de puente metálico con grúa', 1),
+  ('montaje', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804304/ingesocc/content/operaciones/izaje-viga-metalica-puente.webp', 'Izaje de viga metálica de puente', 2),
+  ('montaje', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804300/ingesocc/content/operaciones/estructura-metalica-del-puente.webp', 'Estructura metálica del puente', 3),
+  ('montaje', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804312/ingesocc/content/operaciones/puente-estructura-desde-el-terreno.webp', 'Estructura del puente vista desde el terreno', 4),
+  ('montaje', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804313/ingesocc/content/operaciones/puente-vista-aerea-01.webp', 'Puente terminado, vista aérea', 5),
+  ('montaje', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804314/ingesocc/content/operaciones/puente-vista-aerea-02.webp', 'Puente en operación, vista aérea', 6),
+  ('montaje', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804311/ingesocc/content/operaciones/puente-baranda-amarilla.webp', 'Puente con baranda de seguridad amarilla', 7),
+  ('montaje', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804311/ingesocc/content/operaciones/puente-entrepiso-metalico.webp', 'Entrepiso metálico de puente', 8),
+  ('montaje', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804303/ingesocc/content/operaciones/instalacion-en-puente-nocturna.webp', 'Instalación nocturna sobre el puente', 9),
+  ('montaje', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804315/ingesocc/content/operaciones/refuerzo-de-puente-en-obra-nocturna.webp', 'Refuerzo del puente en obra nocturna', 10),
+  ('montaje', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804316/ingesocc/content/operaciones/refuerzo-metalico-de-puente.webp', 'Refuerzo metálico de puente', 11),
+  ('montaje', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804292/ingesocc/content/operaciones/armado-de-losa-de-puente.webp', 'Armado de losa del puente', 12),
+  ('montaje', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804292/ingesocc/content/operaciones/apoyo-metalico-sobre-estribo.webp', 'Apoyo metálico sobre estribo del puente', 13),
+  ('montaje', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804296/ingesocc/content/operaciones/detalle-de-estructura-arquitectonica.webp', 'Detalle de estructura arquitectónica', 14),
+  ('montaje', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804299/ingesocc/content/operaciones/estructura-arquitectonica-fachada.webp', 'Estructura arquitectónica de fachada', 15),
+  ('montaje', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804323/ingesocc/content/operaciones/trabajadores-montando-viga-metalica.webp', 'Trabajadores montando viga metálica', 16),
+  ('montaje', 'video', 'https://res.cloudinary.com/j5a9xyaq/video/upload/v1790804306/ingesocc/content/operaciones/montaje-de-puente-en-obra.mp4', 'Video del montaje del puente en obra', 17),
+  ('soldadura', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804295/ingesocc/content/operaciones/control-de-calidad-de-soldadura.webp', 'Control de calidad de soldadura', 1),
+  ('soldadura', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804298/ingesocc/content/operaciones/equipo-de-inspeccion-de-soldadura.webp', 'Equipo de inspección de soldadura', 2),
+  ('soldadura', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804301/ingesocc/content/operaciones/inspeccion-de-soldadura-en-placa.webp', 'Inspección de soldadura en placa', 3),
+  ('soldadura', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804302/ingesocc/content/operaciones/inspeccion-de-soldadura-en-viga.webp', 'Inspección de soldadura en viga', 4),
+  ('soldadura', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804310/ingesocc/content/operaciones/proceso-de-soldadura-en-viga.webp', 'Proceso de soldadura en viga', 5),
+  ('soldadura', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804316/ingesocc/content/operaciones/soldador-en-fabricacion-de-viga.webp', 'Soldador en fabricación de viga', 6),
+  ('soldadura', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804317/ingesocc/content/operaciones/soldadura-de-perfiles-metalicos.webp', 'Soldadura de perfiles metálicos', 7),
+  ('soldadura', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804318/ingesocc/content/operaciones/soldadura-de-pernos-en-obra.webp', 'Soldadura de pernos en obra', 8),
+  ('soldadura', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804318/ingesocc/content/operaciones/soldadura-de-piezas-metalicas.webp', 'Soldadura de piezas metálicas', 9),
+  ('soldadura', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804319/ingesocc/content/operaciones/soldadura-de-viga-en-taller.webp', 'Soldadura de viga en taller', 10),
+  ('soldadura', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804321/ingesocc/content/operaciones/trabajador-soldando-estructura.webp', 'Trabajador soldando estructura', 11),
+  ('taller', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804300/ingesocc/content/operaciones/fabricacion-viga-en-taller.webp', 'Fabricación de viga en taller', 1),
+  ('taller', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804310/ingesocc/content/operaciones/polipasto-en-taller-metalurgico.webp', 'Polipasto en taller metalúrgico', 2),
+  ('taller', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804309/ingesocc/content/operaciones/placa-metalica-en-taller.webp', 'Placa metálica en taller', 3),
+  ('taller', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804297/ingesocc/content/operaciones/ensamble-de-viga-con-pernos.webp', 'Ensamble de viga con pernos', 4),
+  ('taller', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804299/ingesocc/content/operaciones/equipo-de-soldadura-de-pernos.webp', 'Equipo de soldadura de pernos', 5),
+  ('taller', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804309/ingesocc/content/operaciones/pernos-estructurales.webp', 'Pernos estructurales', 6),
+  ('taller', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804320/ingesocc/content/operaciones/soportes-metalicos-de-estructura.webp', 'Soportes metálicos de estructura', 7),
+  ('obra-civil', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804291/ingesocc/content/operaciones/acabados-de-bano-en-obra.webp', 'Acabados de baño en obra', 1),
+  ('obra-civil', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804295/ingesocc/content/operaciones/bano-con-ducha-y-revestimiento.webp', 'Baño con ducha y revestimiento', 2),
+  ('obra-civil', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804302/ingesocc/content/operaciones/instalacion-de-lavamanos-en-bano.webp', 'Instalación de lavamanos en baño', 3),
+  ('obra-civil', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804304/ingesocc/content/operaciones/lavamanos-con-espejo-iluminado.webp', 'Lavamanos con espejo iluminado', 4),
+  ('obra-civil', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804305/ingesocc/content/operaciones/lavamanos-moderno-terminado.webp', 'Lavamanos moderno terminado', 5),
+  ('obra-civil', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804322/ingesocc/content/operaciones/trabajadores-en-camion-mezclador.webp', 'Trabajadores en camión mezclador de concreto', 6),
+  ('obra-civil', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804293/ingesocc/content/operaciones/armadura-de-columna-nocturna.webp', 'Armadura de columna en obra nocturna', 7),
+  ('obra-civil', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804294/ingesocc/content/operaciones/armadura-de-refuerzo-nocturna.webp', 'Armadura de refuerzo nocturna', 8),
+  ('obra-civil', 'image', 'https://res.cloudinary.com/j5a9xyaq/image/upload/v1790804297/ingesocc/content/operaciones/encofrado-de-columna-en-obra.webp', 'Encofrado de columna en obra', 9)
+) as v(category_slug, type, src, alt, sort_order)
+join public.operation_categories c on c.slug = v.category_slug
+where not exists (
+  select 1 from public.operation_media m where m.category_id = c.id and m.src = v.src
 );

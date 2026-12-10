@@ -143,6 +143,20 @@ export const routes: Routes = [
           import('./features/services/admin/service-form.component').then((m) => m.ServiceFormComponent),
       },
       {
+        path: 'sectores',
+        loadComponent: () =>
+          import('./features/sectors/admin/sectors-admin-page.component').then(
+            (m) => m.SectorsAdminPageComponent,
+          ),
+      },
+      {
+        path: 'operaciones',
+        loadComponent: () =>
+          import('./features/operations/admin/operations-admin-page.component').then(
+            (m) => m.OperationsAdminPageComponent,
+          ),
+      },
+      {
         path: 'contenido',
         loadComponent: () =>
           import('./features/content-blocks/admin/content-cms-page.component').then(

@@ -21,6 +21,10 @@ export const LEGACY_BUCKETS: Readonly<Record<string, string>> = {
   projects: 'project-images',
   services: 'service-images',
   content: 'content-images',
+  // Sectores y operaciones reutilizan el bucket de contenido (no requieren
+  // buckets nuevos ni migración de storage).
+  sectors: 'content-images',
+  operations: 'content-images',
   // `team` y `general` nunca existieron en Supabase: no hay bucket legacy.
 };
 
@@ -51,6 +55,10 @@ export class SupabaseStorageService {
         return entityId ? `services/${entityId}/${name}` : `services/${name}`;
       case 'content':
         return `content/${name}`;
+      case 'sectors':
+        return `sectors/${entityId ? `${entityId}/` : ''}${name}`;
+      case 'operations':
+        return `operations/${entityId ? `${entityId}/` : ''}${name}`;
       default:
         return null;
     }

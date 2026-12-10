@@ -26,7 +26,7 @@ Ver [[SEO]].
 
 ## 2. Datos reales de empresa
 
-Teléfono, email, dirección, redes y equipo son **placeholders** (nombres de ejemplo en `content_blocks`). Se editan desde el panel admin (modo edición, ver [[Content Blocks]]) o directamente en `supabase/seed.sql` antes de aplicarlo a producción. Los 10 proyectos del seed son ilustrativos — cargar el portafolio real vía el CRUD admin.
+Teléfono, email, dirección, redes y equipo son **placeholders** (nombres de ejemplo en `content_blocks`). Se editan desde el panel admin (modo edición, ver [[Content Blocks]]) o directamente en `supabase/seed.sql` antes de aplicarlo a producción. Los 10 proyectos del seed son ilustrativos — cargar el portafolio real vía el CRUD admin. Los sectores y las operaciones del seed también son ilustrativos y se administran en `/admin/sectores` y `/admin/operaciones`; faltan las fotografías reales y los dos sectores que el cliente aún no entregó.
 
 ## 3. Aplicar el esquema al proyecto de producción
 
@@ -41,7 +41,9 @@ La fuente de verdad son las migraciones versionadas:
 1. `supabase link --project-ref <ref>` (una vez) → 2. `supabase db push`
    (aplica TODAS las pendientes —incluidas las de la fase de contenido
    `20260918000005…0008`: metadatos/anti-spam de contacto, detalle de servicio,
-   caso de estudio y `testimonials`— y las funciones) → 3. usuario admin + rol:
+   caso de estudio y `testimonials`; las funciones; y
+   `20261209000001_sectors_operations_and_heroes.sql`: sectores, operaciones y
+   heroes de About/Servicios/Proyectos—) → 3. usuario admin + rol:
 
 ```sql
 insert into public.profiles (id, email)
@@ -51,7 +53,7 @@ on conflict (id) do nothing;
 update public.profiles set role = 'admin' where email = 'ADMIN@EMAIL';
 ```
 
-Verificar: `select count(*) from pg_catalog.pg_tables where schemaname = 'public';` → **9** (la novena es `testimonials`), y los counts de [[Seeds]].
+Verificar: `select count(*) from pg_catalog.pg_tables where schemaname = 'public';` → **12** (la novena es `testimonials`; las tres nuevas son `sectors`, `operation_categories` y `operation_media`), y los counts de [[Seeds]].
 
 Además, para el guardado de proyectos:
 

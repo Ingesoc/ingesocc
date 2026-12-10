@@ -4,6 +4,8 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { NgSwitch, NgSwitchCase } from '@angular/common';
 import { filter } from 'rxjs';
 import {
+  LucideBuilding2,
+  LucideFactory,
   LucideFolderKanban,
   LucideInbox,
   LucideLayoutDashboard,
@@ -22,6 +24,8 @@ const ICONS = {
   dashboard: LucideLayoutDashboard,
   projects: LucideFolderKanban,
   services: LucideWrench,
+  sectors: LucideBuilding2,
+  operations: LucideFactory,
   content: LucidePenLine,
   testimonials: LucideStar,
   messages: LucideInbox,
@@ -39,6 +43,8 @@ const ICONS = {
     LucideLayoutDashboard,
     LucideFolderKanban,
     LucideWrench,
+    LucideBuilding2,
+    LucideFactory,
     LucidePenLine,
     LucideStar,
     LucideInbox,
@@ -61,7 +67,9 @@ export class AdminLayoutComponent implements OnInit {
     { label: 'Dashboard', link: '/admin', exact: true, icon: 'dashboard' as const },
     { label: 'Proyectos', link: '/admin/proyectos', exact: false, icon: 'projects' as const },
     { label: 'Servicios', link: '/admin/servicios', exact: false, icon: 'services' as const },
-    { label: 'Contenido', link: '/admin/contenido', exact: false, icon: 'content' as const },
+    { label: 'Sectores', link: '/admin/sectores', exact: false, icon: 'sectors' as const },
+    { label: 'Operaciones', link: '/admin/operaciones', exact: false, icon: 'operations' as const },
+    { label: 'Contenido del sitio', link: '/admin/contenido', exact: false, icon: 'content' as const },
     { label: 'Testimonios', link: '/admin/testimonios', exact: false, icon: 'testimonials' as const },
     { label: 'Mensajes', link: '/admin/mensajes', exact: false, icon: 'messages' as const },
   ];

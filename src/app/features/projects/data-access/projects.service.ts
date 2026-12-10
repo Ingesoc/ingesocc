@@ -547,6 +547,52 @@ export class ProjectsService {
     );
   }
 
+  /** Crea una categoría nueva y devuelve la fila recargada. */
+  async createCategory(name: string): Promise<CategoryOption> {
+    const clean = name.trim();
+    if (!clean) throw new Error('Escribe un nombre para la categoría.');
+    await this.supabase.clientPromise;
+
+    const nextOrder =
+      this.categoriesSignal().reduce((max, category) => Math.max(max, category.sortOrder), 0) + 1;
+    const { data, error } = await this.supabase.client
+      .from('categories')
+      .insert({ name: clean, slug: slugify(clean), sort_order: nextOrder })
+      .select('id, name, slug, sort_order')
+      .single();
+    if (error) {
+      if (error.code === '23505') throw new Error('Ya existe una categoría con ese nombre.');
+      throw new Error(error.message);
+    }
+    await this.loadCategories();
+    const row = data as { id: string; name: string; slug: string; sort_order: number };
+    return { id: row.id, name: row.name, slug: row.slug, sortOrder: row.sort_order };
+  }
+
+  /** Renombra una categoría (el slug se recalcula). */
+  async renameCategory(id: string, name: string): Promise<void> {
+    const clean = name.trim();
+    if (!clean) throw new Error('Escribe un nombre para la categoría.');
+    await this.supabase.clientPromise;
+    const { error } = await this.supabase.client
+      .from('categories')
+      .update({ name: clean, slug: slugify(clean) })
+      .eq('id', id);
+    if (error) {
+      if (error.code === '23505') throw new Error('Ya existe una categoría con ese nombre.');
+      throw new Error(error.message);
+    }
+    await this.loadCategories();
+  }
+
+  /** Elimina una categoría; los proyectos quedan sin esa categoría. */
+  async deleteCategory(id: string): Promise<void> {
+    await this.supabase.clientPromise;
+    const { error } = await this.supabase.client.from('categories').delete().eq('id', id);
+    if (error) throw new Error(error.message);
+    await this.loadCategories();
+  }
+
   /**
    * Guarda el proyecto de forma ATÓMICA vía el RPC `admin_save_project`
    * (migración 20260917000004): una sola transacción Postgres hace upsert del
